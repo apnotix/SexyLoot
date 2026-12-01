@@ -697,6 +697,9 @@ local function CreateStrip()
     cb:SetPoint("BOTTOMLEFT", s, "BOTTOMLEFT", 14, 60)
     cb:SetStatusBarTexture("Interface/TargetingFrame/UI-StatusBar")
     cb:SetStatusBarColor(0.91, 0.76, 0.42)
+    -- Füllung wie die übrigen Leisten (Sexy-Textur oder die des gemeinsamen Stils)
+    local SEM = LibStub("SexyEditMode-1.0", true)
+    if SEM and SEM.ShineBar then SEM:ShineBar(cb, { addon = "SexyLoot" }) end
     cb:SetMinMaxValues(0, 1)
     cb:SetValue(0)
     cb.bg = cb:CreateTexture(nil, "BACKGROUND")
@@ -952,7 +955,7 @@ function DE:UpdateButton()
         button.button.count:Hide()
     end
     -- Ohne den Zauber (Verzauberkunst) gibt es keinen Knopf; im Edit Mode bleibt er zum Platzieren sichtbar
-    button:SetShown(previewing or (not cfg.hidden and KnowsDisenchant() and (not cfg.onlyWithItems or count > 0)))
+    button:SetShown(previewing or (KnowsDisenchant() and (not cfg.onlyWithItems or count > 0)))
 end
 
 -- Edit Mode: Knopf mit Beispielzahl zeigen

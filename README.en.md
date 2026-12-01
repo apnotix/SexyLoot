@@ -17,7 +17,7 @@ A roll window that shows every player's roll right on the item, an XLoot-style l
 
 ## 🎨 One consistent look
 
-All eight windows look alike and match **SexyQuestHelper**: dark brown surface, 2-pixel gold frame, a title band with a badge (for example the item count), cards with fine divider lines, colored labels for states (green, amber, grey, red, blue) and a green action button. Fonts: **Marcellus** for titles, **Inter** for all other text (bundled, SIL Open Font License). Russian, Korean and Chinese clients keep the game font.
+All eight windows look alike and match **SexyQuestHelper**: dark brown surface, 2-pixel gold frame, a title band with a badge (for example the item count), cards with fine divider lines, colored labels for states (green, amber, grey, red, blue) and a green action button. Fonts: **Morpheus** (game font) for titles, **Inter** for all other text (bundled, SIL Open Font License). Russian, Korean and Chinese clients keep the game font.
 
 Background and border are fixed and cannot be changed.
 
@@ -117,6 +117,11 @@ When your bags are almost full (default: 4 free slots or fewer), a small warning
 
 ---
 
+### 📒 Ledger
+SexyLoot remembers what gold came in and went out for: loot (also your group share), quests, vendor (sales, purchases), repairs, auction house, mail, trade, flights, trainers and other, per character for 30 days, plus the last 500 entries. The money frame tooltip shows today by kind and the last 7 days. A **click** on the money frame (or `/sl ledger`) opens the **ledger window**: period (today, yesterday, 7 days, 30 days), character, income/expenses/net and the views **Trend** (gold at the end of each day), **Days** (income and expenses per day, click shows the day), **Categories** (per category count, average, per-day chart, share of turnover and net; click shows its entries) and **Entries** (with search and filter).
+
+---
+
 ## 🛠️ Everything adjustable in Edit Mode
 
 Open **Edit Mode**, click a SexyLoot window and adjust it. The dialog has collapsible sections (Look, Docking, Position and size, Visibility) and comes from the own **SexyEditMode** library.
@@ -159,6 +164,11 @@ Marcellus and Inter live in `media/fonts` (SIL Open Font License, license texts 
 
 ---
 
+## 🎨 Shared style
+With the tick **"Use the shared style (SexyEditMode)"** at the top of the look settings, fonts, title size, bar texture, window border, border and background color and opacity of all windows (icon frames keep the quality color) come from SexyEditMode (/sem › SexyEditMode › Shared style). The font size of the content stays your own. The own options for the rest are hidden then and apply again once the tick is off.
+
+---
+
 ## 📥 Installation
 
 1. Copy the `SexyLoot` folder into your `Interface/AddOns` directory of the Forever client.
@@ -178,6 +188,7 @@ Marcellus and Inter live in `media/fonts` (SIL Open Font License, license texts 
 | `/sexyloot winner` | Sample winner |
 | `/sexyloot bags` | Open or close the bag clean-up dialog |
 | `/sexyloot de` | Open or close the disenchant window |
+| `/sexyloot ledger` | Open or close the ledger window (also a click on the money frame) |
 | `/sexyloot price [item]` | Show what each price addon reports for an item |
 | `/sexyloot freeroll` | Sample rolls in "Free rolls" |
 | `/sexyloot debug` | Toggle debug output for rolls and clicks |

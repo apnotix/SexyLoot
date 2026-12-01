@@ -126,6 +126,34 @@ local function ShowTooltip(self)
     if days[DayKey(1)] then
         tip:AddDoubleLine(T["Gewinn gestern"], Signed(days[DayKey()] - days[DayKey(1)]), 0.7, 0.7, 0.7, 1, 1, 1)
     end
+    -- Ledger: wofür heute Gold kam und ging (alle Charaktere), dazu Einnahmen und Ausgaben der letzten 7 Tage
+    local L = ns.Ledger
+    if L and ns.cfg.wallet.ledger ~= false then
+        local today = L:Day(0)
+        local shown = false
+        for _, kind in ipairs(L.KINDS) do
+            local amount = today[kind]
+            if amount and amount ~= 0 then
+                if not shown then
+                    tip:AddLine(" ")
+                    tip:AddLine(T["Heute"], 1, 0.82, 0)
+                    shown = true
+                end
+                tip:AddDoubleLine("  " .. T[L.LABELS[kind]], Signed(amount), 0.85, 0.85, 0.85, 1, 1, 1)
+            end
+        end
+        local income, spent = L:Range(7)
+        if income > 0 or spent > 0 then
+            tip:AddLine(" ")
+            tip:AddLine(T["Letzte 7 Tage"], 1, 0.82, 0)
+            tip:AddDoubleLine("  " .. T["Einnahmen"], Signed(income), 0.85, 0.85, 0.85, 1, 1, 1)
+            tip:AddDoubleLine("  " .. T["Ausgaben"], Signed(-spent), 0.85, 0.85, 0.85, 1, 1, 1)
+        end
+    end
+    if ns.LedgerFrame then
+        tip:AddLine(" ")
+        tip:AddLine(T["Klick: Ledger öffnen"], 0.6, 0.57, 0.5)
+    end
     for i = 1, tip:NumLines() do
         for _, side in ipairs({ "Left", "Right" }) do
             local fs = _G["SexyLootWalletTipText" .. side .. i]
@@ -141,6 +169,7 @@ end
 function Wallet:ResetChars()
     wipe(SexyLootDB.chars)
     wipe(SexyLootDB.moneyDays)
+    if ns.Ledger then ns.Ledger:Reset() end
     self:Refresh()
 end
 
@@ -200,6 +229,12 @@ function Wallet:Init()
     panel:EnableMouse(true)
     panel:SetScript("OnEnter", ShowTooltip)
     panel:SetScript("OnLeave", function() if tip then tip:Hide() end end)
+    -- Ledger: Klick öffnet oder schließt das Ledger-Fenster
+    panel:SetScript("OnMouseUp", function(self, button)
+        if button ~= "LeftButton" or not ns.LedgerFrame then return end
+        if tip then tip:Hide() end
+        ns.LedgerFrame:Toggle()
+    end)
 
     local l1 = panel:CreateFontString(nil, "OVERLAY", "SexyLootDim")
     l1:SetPoint("TOPLEFT", 10, -7)

@@ -9,6 +9,11 @@ local function Check(key, opt, label)
         set = function(v) ns.cfg[key][opt] = v and true or false; ns.Refresh(key) end }
 end
 
+-- Solange der gemeinsame Stil von SexyEditMode gilt, entfallen die Einstellungen, die er ersetzt
+local function SharedHidden()
+    return SEM.StyleHidden and SEM:StyleHidden("SexyLoot") or nil
+end
+
 local function Slider(key, opt, label, min, max, step, format)
     return { type = "slider", name = label, min = min, max = max, step = step, format = format, jump = key .. "." .. opt,
         get = function() return ns.cfg[key][opt] end,
@@ -18,7 +23,7 @@ end
 -- Deckkraft, Hintergrund- und Randfarbe eines Fensters (Farben als { r, g, b, a }, die Deckkraft als eigener Wert)
 local function LookSpecs(key)
     local function Color(field, label)
-        return { type = "color", name = label, jump = key .. "." .. field,
+        return { type = "color", name = label, jump = key .. "." .. field, hidden = SharedHidden(),
             get = function() local c = ns.cfg[key][field]; return c[1], c[2], c[3], 1 end,
             set = function(r, g, b)
                 local c = ns.cfg[key][field]
@@ -27,7 +32,7 @@ local function LookSpecs(key)
             end }
     end
     return {
-        { type = "slider", name = T["Deckkraft des Fensters"], min = 30, max = 100, step = 2, jump = key .. ".opacity",
+        { type = "slider", name = T["Deckkraft des Fensters"], min = 30, max = 100, step = 2, jump = key .. ".opacity", hidden = SharedHidden(),
             format = function(v) return v .. " %" end,
             get = function() local c = ns.cfg[key]; return math.floor((c.opacity or c.bg[4]) * 100 + 0.5) end,
             set = function(v) ns.cfg[key].opacity = v / 100; ns.Refresh(key) end },
@@ -41,7 +46,9 @@ local function ColorOpt(key, opt, label)
         get = function() local c = ns.cfg[key][opt]; return c[1], c[2], c[3], 1 end,
         set = function(r, g, b) ns.cfg[key][opt] = { r, g, b }; ns.Refresh(key) end }
 end
-local function Auto(v) return v == 0 and T["Auto"] or v end   -- Schieberegler mit 0 = automatisch
+local function Auto(v) return v == 0 and T["Auto"] or v end
+-- wirkt auf etwas, das die Vorschau nicht zeigt (Dialog, Tooltip): braucht dort keinen Teil (/sem check)
+local function NoPreview(spec) spec.nopreview = true; return spec end   -- Schieberegler mit 0 = automatisch
 local function Pct(v) return v .. " %" end
 
 -- weitere Darstellungs-Einstellungen für Fenster ohne eigene "Darstellung" (kommen hinter Deckkraft und Farben)
@@ -129,7 +136,46 @@ local GROUP = {
 
 -- Gruppe 1 ("Darstellung") enthält nur, was die Vorschau verändert; Verhalten, Tests und Aktionen kommen in eine eigene Gruppe
 -- dahinter. Einstellungen mit preview = true bleiben vorn, auch wenn sie nur im Hub stehen (behavior).
-local function SplitBehavior(settings)
+-- Abschnitte der Darstellung wie in allen Sexy-Addons: Inhalt, Größe und Abstände, Schrift, Farben und Hintergrund. Einsortiert wird
+-- nach dem Schlüssel der Einstellung (jump "fenster.wert"); was nicht in den Listen steht, ist Inhalt (zeigen, ausblenden, ...).
+local SECTIONS = { "content", "size", "font", "colors" }
+local SECTION_NAME = { content = "Inhalt", size = "Größe und Abstände", font = "Schrift", colors = "Farben und Hintergrund" }
+local SECTION_OF = {
+    opacity = "colors", bg = "colors", border = "colors", cardOpacity = "colors", stampColor = "colors",
+    size = "font", nameSize = "font", itemSize = "font", whoSize = "font", fontSize = "font", outline = "font",
+    width = "size", height = "size", rows = "size", rowH = "size", gap = "size", lineGap = "size", rowGap = "size",
+    cardGap = "size", icon = "size", iconSize = "size", slimWidth = "size", max = "size", maxHeight = "size",
+}
+local function SectionOf(key, s)
+    local opt = type(s.jump) == "string" and s.jump:match("^[^%.]+%.(.+)$")
+    if not opt then return "content" end
+    if key == "deButton" and opt == "size" then return "size" end   -- dort die Größe des Knopfs, keine Schrift
+    return SECTION_OF[opt] or "content"
+end
+
+local function Arrange(key, visual)
+    local top, buckets, used = {}, {}, 0
+    for _, s in ipairs(visual) do
+        if s.whole then
+            top[#top + 1] = s   -- "Gemeinsamen Stil nutzen" bleibt oben
+        else
+            local k = SectionOf(key, s)
+            if not buckets[k] then buckets[k] = {}; used = used + 1 end
+            table.insert(buckets[k], s)
+        end
+    end
+    local out = top
+    for _, k in ipairs(SECTIONS) do
+        if buckets[k] then
+            if used > 1 then out[#out + 1] = { type = "divider", name = T[SECTION_NAME[k]] } end
+            for _, s in ipairs(buckets[k]) do out[#out + 1] = s end
+        end
+    end
+    return out
+end
+
+-- Gruppe 1 ordnen (siehe Arrange) und das Verhalten daraus in eine eigene Gruppe dahinter stellen
+local function SplitBehavior(settings, key)
     local head = settings[1]
     if not (head and head.type == "header") then return settings end
     local last = #settings
@@ -145,10 +191,11 @@ local function SplitBehavior(settings)
             visual[#visual + 1] = s
         end
     end
-    if #behavior == 0 or #visual == 0 then return settings end
     local out = { head }
-    for _, s in ipairs(visual) do out[#out + 1] = s end
-    out[#out + 1] = Header(T["Verhalten"], (head.id or "look") .. "_behavior")
+    for _, s in ipairs(Arrange(key, visual)) do out[#out + 1] = s end
+    if #behavior > 0 and #visual > 0 then
+        out[#out + 1] = Header(T["Verhalten"], (head.id or "look") .. "_behavior")
+    end
     for _, s in ipairs(behavior) do out[#out + 1] = s end
     for i = last + 1, #settings do out[#out + 1] = settings[i] end
     return out
@@ -170,21 +217,26 @@ local function Setup(key, title, settings)
             for i, spec in ipairs(EXTRA[key] or {}) do table.insert(settings, 1 + #specs + i, spec) end
         end
     end
-    settings = SplitBehavior(settings)
+    -- Haken "Gemeinsamen Stil nutzen" (SexyEditMode) oben in der Darstellung
+    local head = settings[1]
+    if SEM.StyleSpecs and head and head.type == "header" then
+        for i, spec in ipairs(SEM:StyleSpecs("SexyLoot")) do table.insert(settings, 1 + i, spec) end
+    end
+    settings = SplitBehavior(settings, key)
     -- Mit den Tabs im Dialog (Addon SexyEditMode) sind die Verweise überflüssig
     if not SEM.HubStyle then
         for i, link in ipairs(Links(key)) do table.insert(settings, i, link) end
     end
     settings[#settings + 1] = Header(T["Andocken"], "dock", true)
-    settings[#settings + 1] = { type = "select", name = T["Andocken an"],
+    settings[#settings + 1] = { type = "select", whole = true, name = T["Andocken an"],
         options = function() return ns.Dock:TargetOptions(key) end,
         get = function() return ns.Dock:GetTarget(key) end,
         set = function(v) ns.Dock:SetTarget(key, v) end }
-    settings[#settings + 1] = { type = "select", name = T["Seite"],
+    settings[#settings + 1] = { type = "select", whole = true, name = T["Seite"],
         options = function() return ns.Dock:SideOptions() end,
         get = function() return ns.Dock:GetSide(key) end,
         set = function(v) ns.Dock:SetSide(key, v) end }
-    settings[#settings + 1] = { type = "select", name = T["Ausrichtung"],
+    settings[#settings + 1] = { type = "select", whole = true, name = T["Ausrichtung"],
         options = function() return ns.Dock:AlignOptions(key) end,
         get = function() return ns.Dock:GetAlign(key) end,
         set = function(v) ns.Dock:SetAlign(key, v) end }
@@ -226,6 +278,20 @@ end
 function ns.SetupEditMode()
     if ns.Live and ns.Live.setup then ns.Live.setup() end
     if SEM.RegisterAddon then SEM:RegisterAddon("SexyLoot", { title = "SexyLoot" }) end
+    -- Was für alle Fenster gilt, steht einmal auf der Seite "Allgemein" (vorher bei vier Fenstern einzeln)
+    if SEM.RegisterPage then
+        SEM:RegisterPage({
+            name = T["SexyLoot: Allgemein"], addon = "SexyLoot", category = T["Allgemein"],
+            description = T["Einstellungen, die für alle Fenster von SexyLoot gelten."],
+            settings = { Header(T["Allgemein"], "general"), PriceSource() },
+        })
+    end
+    if SEM.RegisterStyleUser then
+        SEM:RegisterStyleUser("SexyLoot", { title = "SexyLoot", apply = function()
+            ns.UpdateShared()
+            for key in pairs(ns.defaults) do ns.Refresh(key) end
+        end })
+    end
     -- Daten, die zu einem Profil gehören (Einstellungen, Positionen, Andocken, Tasten); ohne die Verläufe und Daten je Charakter
     if SEM.RegisterProfile then
         SEM:RegisterProfile("SexyLoot", { db = function() return SexyLootDB end, keys = { "dock", "frames", "cfg", "hotkey", "deIgnore",
@@ -271,7 +337,7 @@ function ns.SetupEditMode()
         B(Slider("winner", "hold", T["Anzeigedauer (Sekunden)"], 2, 15, 1)),
         B(Check("winner", "sound", T["Ton, wenn ich gewinne"])),
         B({ type = "select", name = T["Ton"], options = function() return ns.Sounds.Options() end,
-            get = function() return ns.cfg.winner.soundKey end,
+            get = function() return ns.Sounds.Key(ns.cfg.winner.soundKey) end,
             set = function(v) ns.cfg.winner.soundKey = v; ns.Sounds.Play(v, ns.cfg.winner.soundChannel) end }),
         B({ type = "select", name = T["Lautstärke (Tonkanal)"], options = function() return ns.Sounds.ChannelOptions() end,
             get = function() return ns.cfg.winner.soundChannel end,
@@ -352,7 +418,6 @@ function ns.SetupEditMode()
         Check("mine", "hideTime", T["Sitzungsdauer ausblenden"]),
         Check("mine", "hideValue", T["Gesamtwert ausblenden"]),
         Check("mine", "hideItemValue", T["Wert pro Eintrag ausblenden"]),
-        B(PriceSource()),
         B(Check("mine", "noStack", T["Gleiche Items nicht stapeln"])),
         Slider("mine", "rows", T["Anzahl Einträge"], 3, 10, 1),
         Slider("mine", "rowH", T["Zeilenhöhe"], 16, 32, 1),
@@ -367,7 +432,6 @@ function ns.SetupEditMode()
         Header(T["Darstellung"], "look"),
         Check("toast", "hideValue", T["Wert ausblenden"]),
         Check("toast", "splitMoney", T["Geld einzeln anzeigen"]),
-        B(PriceSource()),
         B(Slider("toast", "hold", T["Anzeigedauer (Sekunden)"], 2, 20, 1)),
         Slider("toast", "rows", T["Anzahl Zeilen"], 2, 10, 1),
         Slider("toast", "width", T["Breite"], 240, 500, 10),
@@ -387,25 +451,23 @@ function ns.SetupEditMode()
         B(Check("bags", "noAutoOpen", T["Dialog bei vollem Inventar nicht automatisch öffnen"])),
         B(Slider("bags", "threshold", T["Hinweis bei höchstens so vielen freien Plätzen"], 1, 20, 1)),
         Header(T["Aufräum-Dialog"], "clean"),
-        Slider("bags", "rows", T["Sichtbare Zeilen im Dialog"], 5, 20, 1),
+        NoPreview(Slider("bags", "rows", T["Sichtbare Zeilen im Dialog"], 5, 20, 1)),
         B(Check("bags", "onlyJunk", T["Nur Junk (graue Items) anzeigen"])),
         B(Check("bags", "ignoreProf", T["Berufs-Items ignorieren"])),
         B(Slider("bags", "maxQuality", T["Höchste Qualität im Dialog"], 0, 4, 1,
             function(v) return _G["ITEM_QUALITY" .. v .. "_DESC"] or tostring(v) end)),
         B(Check("bags", "showNoValue", T["Items ohne Preis anzeigen"])),
-        B(PriceSource()),
         B(Button(T["Aufräum-Dialog öffnen"], function() ns.Bags:Open() end)),
     })
 
     -- Knopf zum Öffnen des Entzauber-Fensters
     Setup("deButton", T["SexyLoot: Entzauber-Knopf"], {
         Header(T["Knopf"], "button"),
-        Check("deButton", "hidden", T["Knopf ausblenden (Fenster weiter mit /sl de)"]),
         Check("deButton", "showCount", T["Anzahl entzauberbarer Items anzeigen"]),
         Slider("deButton", "size", T["Größe"], 32, 72, 2),
         B(Check("deButton", "onlyWithItems", T["Nur anzeigen, wenn Items entzauberbar sind"])),
         Header(T["Entzaubern"], "disenchant", true),
-        Slider("disenchant", "rows", T["Sichtbare Zeilen im Dialog"], 5, 20, 1),
+        NoPreview(Slider("disenchant", "rows", T["Sichtbare Zeilen im Dialog"], 5, 20, 1)),
         B(Slider("disenchant", "minQuality", T["Niedrigste Qualität"], 2, 4, 1,
             function(v) return _G["ITEM_QUALITY" .. v .. "_DESC"] or tostring(v) end)),
         B(Slider("disenchant", "maxQuality", T["Höchste Qualität"], 2, 4, 1,
@@ -426,7 +488,7 @@ function ns.SetupEditMode()
         Slider("wallet", "width", T["Breite"], 150, 300, 10),
         Slider("wallet", "fontSize", T["Schriftgröße"], 0, 18, 1, Auto),
         Check("wallet", "showLabels", T["Beschriftung zeigen"]),
-        B(PriceSource()),
+        NoPreview(Check("wallet", "ledger", T["Einnahmen und Ausgaben im Tooltip (Ledger)"])),
         B(Button(T["Gespeicherte Charaktere zurücksetzen"], function() ns.Wallet:ResetChars() end)),
     })
 end

@@ -496,12 +496,18 @@ function Bags:Init()
     ev:RegisterEvent("GET_ITEM_INFO_RECEIVED")
     ev:RegisterEvent("PLAYER_REGEN_ENABLED")
     ev:RegisterEvent("UI_ERROR_MESSAGE")
+    ev:RegisterEvent("LOOT_CLOSED")
     ev:SetScript("OnEvent", function(_, event, _, message)
         -- Beim Looten "Inventar ist voll": Hinweis sofort zeigen, auch wenn er weggeklickt war
         if event == "UI_ERROR_MESSAGE" then
             if message == ERR_INV_FULL and not ns.cfg.bags.noAutoOpen then
                 Bags:OpenAtLoot()
             end
+            return
+        end
+        -- Beutefenster zu: ein Dialog, der dafür am Beutefenster aufging (attached), geht mit zu; selbst geöffnet bleibt er
+        if event == "LOOT_CLOSED" then
+            if dialog and dialog:IsShown() and attached then dialog:Hide() end
             return
         end
         if pending then return end

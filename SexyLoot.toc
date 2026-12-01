@@ -29,6 +29,8 @@ FreeRolls.lua
 MyLoot.lua
 LootToast.lua
 Dock.lua
+Ledger.lua
+LedgerFrame.lua
 Wallet.lua
 BagCleaner.lua
 Disenchant.lua

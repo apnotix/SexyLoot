@@ -56,7 +56,7 @@ function ns.ParseLoot(msg)
                 if field then out[field] = caps[i] end
             end
             out.count = tonumber(out.count) or 1
-            out.player = ns.Short(out.player or UnitName("player"))
+            out.player = ns.Short(out.player or ns.UnitFullName("player") or UnitName("player"))   -- eigene Beute: voller Name wie im Chat
             return out
         end
     end

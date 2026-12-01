@@ -12,7 +12,7 @@ ns.defaults = {
         bg = PANEL_BG, border = GOLD },
     freeroll = { single = false, size = 14, hold = 30, rows = 10, chanNum = 1, showRank = true, showButton = true, showBar = true, width = 260, lineGap = 0, showCheck = true, zebra = true,
         bg = PANEL_BG, border = GOLD },
-    winner = { size = 28, hold = 6, max = 3, glow = true, showPills = true, iconSize = 0, itemSize = 0, whoSize = 0, width = 480, cardGap = 28, slimWidth = 75, sound = false, soundKey = "UI_EPICLOOT_TOAST", soundChannel = "Master",
+    winner = { size = 28, hold = 6, max = 3, glow = true, showPills = true, iconSize = 0, itemSize = 0, whoSize = 0, width = 480, cardGap = 28, slimWidth = 75, sound = false, soundKey = "kit:UI_EPICLOOT_TOAST", soundChannel = "Master",
         bg = PANEL_BG, border = GOLD },
     loot = { auto = false, noAutoMoney = false, fastLoot = false, thr = 2, icon = 34, showPills = true, showAll = true, width = 250, nameSize = 0, rowGap = 0,
         bg = PANEL_BG, border = GOLD },
@@ -21,8 +21,8 @@ ns.defaults = {
     mine = { growDown = false, hideTime = false, hideValue = false, hideItemValue = false, noStack = false, rows = 7, showIcons = true, rowH = 20, width = 280, nameSize = 0, showCount = true,
         bg = PANEL_BG, border = GOLD },
     toast = { hideValue = false, hold = 6, rows = 6, splitMoney = false, rowH = 40, width = 300, showStripe = true, iconSize = 0, nameSize = 0, gap = 2, showCount = true },
-    wallet = { showSell = true, width = 200, fontSize = 0, showLabels = true, bg = PANEL_BG, border = GOLD },
-    deButton = { hidden = false, showCount = true, onlyWithItems = false, size = 44, bg = PANEL_BG, border = GOLD },
+    wallet = { showSell = true, width = 200, fontSize = 0, showLabels = true, ledger = true, bg = PANEL_BG, border = GOLD },
+    deButton = { showCount = true, onlyWithItems = false, size = 44, bg = PANEL_BG, border = GOLD },
     disenchant = { rows = 10, minQuality = 2, maxQuality = 3, protectSets = true,
         bg = PANEL_BG, border = GOLD },
     bags = { width = 300, iconSize = 28, showIcon = true, showButton = true, disabled = false, threshold = 4, rows = 10, maxQuality = 2, showNoValue = false, onlyJunk = false, ignoreProf = true, noAutoOpen = false,
@@ -204,34 +204,71 @@ ns.TONES = {
     they = { bg = { 0.078, 0.157, 0.227 }, fg = { 0.53, 0.8, 1 } },
 }
 
--- Schriften: Marcellus für Titel, Inter für Text (beide SIL OFL, Lizenzen in media/fonts).
+-- Schriften: Morpheus (Spielschrift) für Titel, Inter für Text (SIL OFL, Lizenz in media/fonts).
 -- Fehlt eine Datei oder braucht die Clientsprache andere Zeichen (Kyrillisch, Asiatisch),
 -- gilt die Spielschrift. SetFont meldet false, wenn die Datei nicht geladen werden kann.
+-- file: Name in media/fonts oder ein ganzer Pfad (mit Schrägstrich, z. B. eine Spielschrift)
 local probe = CreateFont("SexyLootFontProbe")
 local function LoadFont(file)
     local loc = GetLocale()
     if loc == "ruRU" or loc == "koKR" or loc == "zhCN" or loc == "zhTW" then return STANDARD_TEXT_FONT end
-    local path = ns.MEDIA .. "fonts/" .. file
+    local path = file:find("[/\\]") and file or (ns.MEDIA .. "fonts/" .. file)
     if probe:SetFont(path, 12, "") == false then return STANDARD_TEXT_FONT end
     return path
 end
-ns.FONT_TITLE = LoadFont("Marcellus-Regular.ttf")
+ns.FONT_TITLE = LoadFont("Fonts\\MORPHEUS.TTF")
 ns.FONT_TEXT = LoadFont("Inter.ttf")
 
+local OWN_TITLE, OWN_TEXT = ns.FONT_TITLE, ns.FONT_TEXT
+
 -- Schriftobjekte für FontStrings: SexyLootTitle (Band), SexyLootText (Namen), SexyLootSmall
--- (Etiketten, Zahlen), SexyLootDim (Nebentext)
-local function MakeFont(name, file, size, r, g, b)
-    local f = CreateFont(name)
-    f:SetFont(file, size, "")
-    f:SetTextColor(r, g, b)
+-- (Etiketten, Zahlen), SexyLootDim (Nebentext). title = true: Titelschrift, sonst Textschrift.
+local FONT_OBJECTS = {
+    { "SexyLootTitle", true, 14, 0.91, 0.76, 0.42 },
+    { "SexyLootText", false, 13, 0.95, 0.92, 0.86 },
+    { "SexyLootSmall", false, 11, 0.95, 0.92, 0.86 },
+    { "SexyLootDim", false, 11, 0.61, 0.57, 0.5 },
+    { "SexyLootButton", false, 12, 0.91, 0.76, 0.42 },
+}
+for _, o in ipairs(FONT_OBJECTS) do
+    local f = CreateFont(o[1])
+    f:SetFont(o[2] and ns.FONT_TITLE or ns.FONT_TEXT, o[3], "")
+    f:SetTextColor(o[4], o[5], o[6])
     f:SetShadowColor(0, 0, 0, 1)
     f:SetShadowOffset(1, -1)
 end
-MakeFont("SexyLootTitle", ns.FONT_TITLE, 14, 0.91, 0.76, 0.42)
-MakeFont("SexyLootText", ns.FONT_TEXT, 13, 0.95, 0.92, 0.86)
-MakeFont("SexyLootSmall", ns.FONT_TEXT, 11, 0.95, 0.92, 0.86)
-MakeFont("SexyLootDim", ns.FONT_TEXT, 11, 0.61, 0.57, 0.5)
-MakeFont("SexyLootButton", ns.FONT_TEXT, 12, 0.91, 0.76, 0.42)
+
+-- Gemeinsamer Stil von SexyEditMode (Haken "Gemeinsamen Stil nutzen"). ns.shared ist dann SEM:GetStyle(), sonst nil.
+-- Die Fenster lesen ihn über ns.cfg[key] (siehe ADDON_LOADED): bg, border und opacity kommen dann von dort, die eigenen Werte
+-- bleiben gespeichert. Dazu die Schriftarten und die Größe der Titel; die Schriftgrößen des Inhalts bleiben je Fenster die eigenen.
+ns.sharedValues = {}   -- [key] = { Feld = Wert } solange der gemeinsame Stil gilt
+
+function ns.UpdateShared()
+    local SEM = LibStub("SexyEditMode-1.0", true)
+    local s = SEM and SEM.StyleOn and SEM:StyleOn("SexyLoot") and SEM:GetStyle() or nil
+    ns.shared = s
+    wipe(ns.sharedValues)
+    if s then
+        for key, def in pairs(ns.defaults) do
+            local v = {}
+            if def.bg then
+                v.bg = { s.bg[1], s.bg[2], s.bg[3], s.opacity }
+                v.border = { s.borderColor[1], s.borderColor[2], s.borderColor[3], s.borderColor[4] }
+                v.opacity = s.opacity
+            end
+            ns.sharedValues[key] = v
+        end
+    end
+    -- Schriften: Pfade für SetFont-Aufrufe der Module und die Schriftobjekte
+    ns.FONT_TITLE = s and s.titleFont or OWN_TITLE
+    ns.FONT_TEXT = s and s.textFont or OWN_TEXT
+    -- Überschriften (SexyLootTitle) bekommen die Größe aus dem Stil, der Inhalt behält seine Größen
+    local titleDelta = s and s.titleDelta or 0
+    for _, o in ipairs(FONT_OBJECTS) do
+        local f = _G[o[1]]
+        if f then f:SetFont(o[2] and ns.FONT_TITLE or ns.FONT_TEXT, o[3] + (o[2] and titleDelta or 0), "") end
+    end
+end
 
 -- Vier Randlinien um einen Rahmen. Liefert ein Objekt mit :SetColorTexture(r, g, b, a).
 function ns.Edges(parent, thick, layer)
@@ -303,6 +340,7 @@ function ns.FramedPanel(parent, title)
     -- Fläche und Rand werden über SetBackdropColor/SetBackdropBorderColor gefärbt.
     local f = CreateFrame("Frame", nil, parent, BackdropTemplateMixin and "BackdropTemplate" or nil)
     f:SetBackdrop(ns.BACKDROP)
+    f.backdropInUse = ns.BACKDROP   -- ns.ApplyStyle tauscht ihn gegen den Rahmen des gemeinsamen Stils
     f:SetBackdropColor(0.08, 0.065, 0.05, 0.96)
     f:SetBackdropBorderColor(0.42, 0.34, 0.15, 1)
     -- Dieselben Namen wie bisher (ns.ApplyStyle): f.fill = Fläche, f.accent = Rand
@@ -539,6 +577,12 @@ ns.qualityFallback = {
 function ns.ApplyStyle(panel, key)
     local cfg = ns.cfg and ns.cfg[key]
     if not (panel and cfg) then return end
+    -- Fensterrahmen: gemeinsamer Stil oder Tooltip-Rand (SetBackdrop setzt die Farben zurück, sie folgen gleich)
+    local backdrop = ns.shared and ns.shared.backdrop or ns.BACKDROP
+    if panel.backdropInUse and panel.backdropInUse ~= backdrop then
+        panel:SetBackdrop(backdrop)
+        panel.backdropInUse = backdrop
+    end
     local bg, bd = cfg.bg, cfg.border
     local alpha = cfg.opacity or bg[4]   -- Deckkraft des Fensters (Einstellung), sonst der Wert der Vorgabe
     panel.fill:SetColorTexture(bg[1], bg[2], bg[3], alpha)
@@ -584,11 +628,53 @@ function ns.SameName(a, b)
     return a:sub(1, #b + 1) == b .. " " or b:sub(1, #a + 1) == a .. " "
 end
 
+-- Voller Name einer Einheit ohne Realm ("Arak Steinfaust"): UnitName liefert auf Forever nur den Vornamen, die Info zur GUID den ganzen
+-- Namen (wie SexyEditMode, Profiles.lua). Chatzeilen nennen den ganzen Namen, so passen Gruppenliste und Chat genau zusammen.
+function ns.UnitFullName(unit)
+    if GetPlayerInfoByGUID and UnitGUID then
+        local okGuid, guid = pcall(UnitGUID, unit)
+        if okGuid and guid and not (issecretvalue and issecretvalue(guid)) then
+            local ok, _, _, _, _, _, full = pcall(GetPlayerInfoByGUID, guid)
+            if ok and type(full) == "string" and full ~= "" and not (issecretvalue and issecretvalue(full)) then return ns.Short(full) end
+        end
+    end
+    local name = UnitName(unit)
+    if type(name) ~= "string" or (issecretvalue and issecretvalue(name)) then return nil end
+    return ns.Short(name)
+end
+
+-- Teilt ein Gruppenmitglied deinen Vornamen? Dann passt ein bloßer Vorname ("Arak") nicht eindeutig zu dir.
+function ns.FirstNameShared()
+    local mine = (ns.UnitFullName("player") or ""):match("^(%S+)")
+    if not mine then return false end
+    local raid = IsInRaid and IsInRaid()
+    local n = (raid or (IsInGroup and IsInGroup())) and GetNumGroupMembers() or 0
+    for i = 1, n do
+        local unit = raid and ("raid" .. i) or ("party" .. i)
+        if UnitExists(unit) and not UnitIsUnit(unit, "player") then
+            local name = ns.UnitFullName(unit)
+            if name and name:match("^(%S+)") == mine then return true end
+        end
+    end
+    return false
+end
+
+-- Bin das ich? Verglichen wird der volle Name. Nennt eine Quelle nur einen Vornamen, zählt er nur, solange niemand in der Gruppe
+-- deinen Vornamen teilt. Die Ich-Formen im Chat ("Ihr habt Bedarf gewählt") und isSelf in den Wurfdaten haben Vorrang.
+function ns.IsMe(name)
+    if type(name) ~= "string" then return false end
+    name = ns.Short(name)
+    local me = ns.UnitFullName("player")
+    if not me then return false end
+    if name == me then return true end
+    if not name:find(" ") and me:match("^(%S+)") == name then return not ns.FirstNameShared() end
+    return false
+end
+
 local function AddUnit(list, unit)
     if not UnitExists(unit) then return end
-    -- Immer ohne Realm, damit Gruppenliste und Chatnamen übereinstimmen
-    local name = UnitName(unit)
-    name = name and ns.Short(name)
+    -- Voller Name ohne Realm ("Arak Steinfaust"), damit Gruppenliste und Chatnamen genau übereinstimmen
+    local name = ns.UnitFullName(unit)
     if not name then return end
     local _, class = UnitClass(unit)
     ns.classByName[name] = class
@@ -660,9 +746,22 @@ f:SetScript("OnEvent", function(_, _, name)
     ns.cfg = {}
     for key, def in pairs(ns.defaults) do
         SexyLootDB.frames[key] = SexyLootDB.frames[key] or {}
-        -- gespeichert werden nur geänderte Werte; alles andere kommt aus den Standardwerten
+        -- gespeichert werden nur geänderte Werte; alles andere kommt aus den Standardwerten. ns.cfg[key] ist ein leerer
+        -- Stellvertreter: Lesen fragt zuerst den gemeinsamen Stil (ns.sharedValues), dann die gespeicherten Werte, dann die
+        -- Standardwerte; Schreiben geht immer in die gespeicherten Werte
         SexyLootDB.cfg[key] = SexyLootDB.cfg[key] or {}
-        ns.cfg[key] = setmetatable(SexyLootDB.cfg[key], { __index = def })
+        local saved = SexyLootDB.cfg[key]
+        ns.cfg[key] = setmetatable({}, {
+            __index = function(_, k)
+                local shared = ns.sharedValues[key]
+                local o = shared and shared[k]
+                if o ~= nil then return o end
+                local v = saved[k]
+                if v == nil then return def[k] end
+                return v
+            end,
+            __newindex = saved,
+        })
         -- Schalter, die durch den früheren Fehler der Übernahme als Zahl (0/1) gespeichert sind, wieder zu Wahrheitswerten machen
         for opt, v in pairs(SexyLootDB.cfg[key]) do
             if type(def[opt]) == "boolean" and type(v) == "number" then SexyLootDB.cfg[key][opt] = v ~= 0 end
@@ -677,6 +776,12 @@ f:SetScript("OnEvent", function(_, _, name)
         SexyLootDB.mineGrowDown = nil
     end
 
+    -- "Knopf ausblenden" des Entzauber-Knopfs ist entfallen: es ist jetzt das eingebaute "Ausblenden" des Fensters
+    if SexyLootDB.cfg.deButton and SexyLootDB.cfg.deButton.hidden ~= nil then
+        if SexyLootDB.cfg.deButton.hidden then SexyLootDB.frames.deButton.hidden = true end
+        SexyLootDB.cfg.deButton.hidden = nil
+    end
+    ns.UpdateShared()
     ns.CreateFrames()
     for _, m in ipairs(ns.modules) do m:Init() end
     ns.SetupEditMode()
@@ -716,10 +821,12 @@ SlashCmdList.SEXYLOOT = function(msg)
         ns.Bags:Toggle()
     elseif msg == "de" or msg == "disenchant" then
         ns.Disenchant:Toggle()
+    elseif msg == "ledger" then
+        ns.LedgerFrame:Toggle()
     elseif msg == "test" then
         ns.Actions.testRoll(); ns.Actions.openLoot(); ns.Feed:Test(); ns.MyLoot:Test(); ns.Toast:Test()
     else
-        print("|cffe8c26aSexyLoot|r: /sexyloot test | roll | loot | feed | mine | toast | winner | freeroll | bags | de")
+        print("|cffe8c26aSexyLoot|r: /sexyloot test | roll | loot | feed | mine | toast | winner | freeroll | bags | de | ledger")
         print(ns.T["Positionen und Optionen: /sem öffnen, dort „Fenster entsperren“ wählen und ein SexyLoot-Fenster anklicken."])
     end
 end

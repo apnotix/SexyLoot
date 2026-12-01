@@ -30,8 +30,9 @@ local function Panel(host, c, title, key)
     return c.win
 end
 
-local function Add(parts, name, x, y, w, h, jump)
-    parts[#parts + 1] = { name = name, x = x, y = y, w = w, h = h, jump = jump }
+-- also: weitere Einstellungen, für die der Teil im Einstellungsfenster beim Überfahren mitleuchtet (der Klick führt zu jump)
+local function Add(parts, name, x, y, w, h, jump, also)
+    parts[#parts + 1] = { name = name, x = x, y = y, w = w, h = h, jump = jump, also = also }
 end
 
 local function RGB(q) return ns.QualityColor(q) end
@@ -52,7 +53,7 @@ end
 
 -- Teil messen und melden; ist das Layout noch nicht berechnet, wird einmal kurz danach neu gezeichnet
 -- text = true: Breite des Textes statt der ganzen Fläche
-local function Region(parts, c, w, region, name, jump, pad, text)
+local function Region(parts, c, w, region, name, jump, pad, text, also)
     local x, y, rw, rh = Rel(w, region)
     if not x then
         if region and region:IsShown() and GetTime() - (c.retryAt or 0) > 0.5 then
@@ -66,7 +67,7 @@ local function Region(parts, c, w, region, name, jump, pad, text)
         if tw and tw > 0 and tw < rw then rw = tw end
     end
     pad = pad or 0
-    Add(parts, name, x - pad, y - pad, rw + 2 * pad, rh + 2 * pad, jump)
+    Add(parts, name, x - pad, y - pad, rw + 2 * pad, rh + 2 * pad, jump, also)
 end
 
 -- Deckkraft (linker Rand), Hintergrundfarbe (Innenfläche unten) und Randfarbe (unterer Rand) eines Fensters
@@ -97,7 +98,7 @@ function S.freeroll(host, c)
         w.bar.bg:SetAllPoints()
         w.bar.bg:SetColorTexture(0, 0, 0, 0.6)
         local SEM = LibStub("SexyEditMode-1.0", true)
-        if SEM and SEM.ShineBar then SEM:ShineBar(w.bar) end
+        if SEM and SEM.ShineBar then SEM:ShineBar(w.bar, { addon = "SexyLoot" }) end
         w.btn = ns.Button(w)
         w.btn:SetSize(140, 22)
         w.btn:SetPoint("BOTTOMRIGHT", -8, 6)
@@ -189,14 +190,14 @@ function S.freeroll(host, c)
     Add(parts, T["Fenster"], 0, 0, W, H, "_pos")
     Look(parts, "freeroll", W, H)
     Add(parts, T["Kopfzeile"], 0, 0, W, w.headH, "freeroll.hideHeader")
-    Add(parts, T["Schriftgröße"], 6, head, W - 12, n * lh, "freeroll.size")
+    Add(parts, T["Schriftgröße"], 6, head, W - 12, n * lh, "freeroll.size", { "freeroll.zebra", "freeroll.showCheck", "freeroll.showRank", "freeroll.lineGap" })
     Add(parts, T["Maximale Zeilen"], 6, head + n * lh, W - 12, 8, "freeroll.rows")
     Add(parts, T["Breite"], W - 5, 0, 5, H, "freeroll.width")
     if gap > 0 then
         for i = 1, n - 1 do Add(parts, T["Zeilenabstand"], 6, head + i * lh - gap, W - 12, gap, "freeroll.lineGap") end
     end
     if cfg.showBar ~= false then
-        Region(parts, c, w, w.bar, T["Liste leeren nach (Sekunden ohne Wurf)"], "freeroll.hold", 3)
+        Region(parts, c, w, w.bar, T["Liste leeren nach (Sekunden ohne Wurf)"], "freeroll.hold", 3, nil, { "freeroll.showBar" })
     end
     if cfg.showRank ~= false then
         for i = 1, n do Region(parts, c, w, w.lines[i].rank.tex, T["Rang-Etikett zeigen"], "freeroll.showRank", 1) end
@@ -334,10 +335,10 @@ function S.loot(host, c)
     for i = 1, n do
         local row = w.rows[i]
         local d = LOOT[i]
-        Region(parts, c, w, row.qual, T["Symbolgröße"], "loot.icon", 1)
+        Region(parts, c, w, row.qual, T["Symbolgröße"], "loot.icon", 1, nil, { "loot.rowGap" })
         Region(parts, c, w, row.name, T["Schriftgröße Name"], "loot.nameSize", 1, true)
         if d.item and cfg.showPills ~= false then
-            Region(parts, c, w, row.pill.tex, T["Gruppenloot-Markierung ab Qualität"], T["Gruppenloot-Markierung ab Qualität"], 1)
+            Region(parts, c, w, row.pill.tex, T["Gruppenloot-Markierung ab Qualität"], T["Gruppenloot-Markierung ab Qualität"], 1, nil, { "loot.showPills" })
         end
         if gap > 0 and i < n then
             Add(parts, T["Zeilenabstand"], ns.INSET, head + i * (h + 4 + gap) - gap, W - 2 * ns.INSET, gap, "loot.rowGap")
@@ -414,7 +415,7 @@ function S.feed(host, c)
     Add(parts, T["Fenster"], 0, 0, W, Hh, "_pos")
     Look(parts, "feed", W, Hh)
     Add(parts, T["Kopfzeile"], 0, 0, W, w.headH, "feed.hideHeader")
-    Add(parts, T["Schriftgröße"], 8, w.headH, W - 16, Hh - w.headH - 4, "feed.size")
+    Add(parts, T["Schriftgröße"], 8, w.headH, W - 16, Hh - w.headH - 4, "feed.size", { "feed.lineGap", "feed.outline" })
     Add(parts, T["Breite"], W - 5, 0, 5, Hh, "feed.width")
     Add(parts, T["Höhe"], 0, Hh - 7, W, 5, "feed.height")
     for j = 1, #w.rows do
@@ -960,7 +961,7 @@ function S.winner(host, c)
             Region(parts, c, w, card.who, T["Schriftgröße"], "winner.size", 1, true)
         else
             Add(parts, T["Schein um die Karte"], g.x - 10, g.y, 10, g.h, "winner.glow")
-            Add(parts, T["Schriftgröße"], g.x + 14, g.y + 30, g.w - 28, 70, "winner.size")
+            Add(parts, T["Schriftgröße"], g.x + 14, g.y + 30, g.w - 28, 70, "winner.size", { "winner.showPills", "winner.itemSize", "winner.whoSize", "winner.iconSize" })
             Region(parts, c, w, card.icon, T["Symbolgröße"], "winner.iconSize", 2)
             Region(parts, c, w, card.item, T["Schriftgröße Gegenstand"], "winner.itemSize", 1, true)
             Region(parts, c, w, card.who, T["Schriftgröße Name"], "winner.whoSize", 1, true)

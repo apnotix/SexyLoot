@@ -77,7 +77,7 @@ function ns.Samples.roll(host, c)
         card.bar.bg:SetAllPoints()
         card.bar.bg:SetColorTexture(0, 0, 0, 0.6)
         local SEM = LibStub("SexyEditMode-1.0", true)
-        if SEM and SEM.ShineBar then SEM:ShineBar(card.bar, { radius = 3, surround = CARD }) end
+        if SEM and SEM.ShineBar then SEM:ShineBar(card.bar, { radius = 3, surround = CARD, addon = "SexyLoot" }) end
 
         card.btn = {}
         for i, kind in ipairs({ "need", "greed", "pass" }) do
@@ -231,7 +231,7 @@ function ns.Samples.roll(host, c)
         parts = {
             { name = T["Fenster"], x = 0, y = 0, w = WIDTH, h = total, jump = "_pos" },
             { name = T["Kopfzeile"], x = 0, y = 0, w = WIDTH, h = head, jump = "roll.hideHeader" },
-            { name = T["Gegenstand"], x = 8, y = cardTop, w = WIDTH - 16, h = 48, jump = "roll.cardOpacity" },
+            { name = T["Gegenstand"], x = 8, y = cardTop, w = WIDTH - 16, h = 48, jump = "roll.cardOpacity", also = { "roll.maxHeight" } },
             { name = T["Name"], x = 60, y = cardTop + 8, w = math.min(card.name:GetStringWidth() + 4, WIDTH - 90), h = math.max(14, cfg.nameSize or 0), jump = "roll.nameSize" },
             armor and { name = T["Etikett"], x = 60, y = cardTop + 26, w = 50, h = 16, jump = "roll.showArmor" }
                 or { name = T["Etikett"], x = 60, y = cardTop + 24, w = 70, h = 6, jump = "roll.showArmor" },
@@ -239,8 +239,10 @@ function ns.Samples.roll(host, c)
                 or { name = T["Bindet beim Aufheben"], x = 140, y = cardTop + 24, w = 60, h = 6, jump = "roll.showBound" },
             { name = T["Restzeit"], x = WIDTH - 60, y = cardTop + 33, w = 44, h = 12, jump = "roll.showTimer" },
             { name = T["Restzeit-Leiste"], x = 14, y = cardTop + 50, w = WIDTH - 28, h = 6, jump = "roll.showBar" },
-            { name = T["Buttons"], x = 14, y = cardTop + 62, w = WIDTH - 28, h = BTN_H, jump = labels and "roll.animate" or "roll.btnLabels" },
-            rows > 0 and { name = T["Spielerliste"], x = 14, y = cardTop + 66 + BTN_OFF, w = WIDTH - 28, h = rows * lh, jump = "roll.size" }
+            { name = T["Buttons"], x = 14, y = cardTop + 62, w = WIDTH - 28, h = BTN_H, jump = labels and "roll.animate" or "roll.btnLabels",
+                also = { "roll.btnLabels", "roll.animate" } },
+            rows > 0 and { name = T["Spielerliste"], x = 14, y = cardTop + 66 + BTN_OFF, w = WIDTH - 28, h = rows * lh, jump = "roll.size",
+                    also = { "roll.hideRolls", "roll.zebra", "roll.showCheck", "roll.lineGap" } }
                 or { name = T["Spielerliste"], x = 14, y = cardTop + 62 + BTN_OFF - 4, w = WIDTH - 28, h = 10, jump = "roll.hideRolls" },
             { name = T["Abstand zwischen Fenstern"], x = 8, y = cardTop + cardH, w = WIDTH - 16, h = math.max(gap, 8), jump = "roll.gap" },
         },

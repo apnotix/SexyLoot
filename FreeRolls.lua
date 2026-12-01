@@ -296,7 +296,7 @@ function FR:Init()
     panel.bar.bg:SetAllPoints()
     panel.bar.bg:SetColorTexture(0, 0, 0, 0.6)
     local SEM = LibStub("SexyEditMode-1.0", true)
-    if SEM and SEM.ShineBar then SEM:ShineBar(panel.bar) end
+    if SEM and SEM.ShineBar then SEM:ShineBar(panel.bar, { addon = "SexyLoot" }) end   -- Balkentextur: eigene oder gemeinsamer Stil
 
     panel.btn = ns.Button(panel)
     panel.btn:SetSize(140, 22)

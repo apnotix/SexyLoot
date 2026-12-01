@@ -219,13 +219,15 @@ local function NewSlimCard()
 end
 
 -- sticky: bleibt stehen (Edit-Mode-Vorschau), sonst nach cfg.hold Sekunden weg
-function W:Display(player, link, pick, roll, sticky)
+-- isMe: true/false, wenn eindeutig bekannt (Ich-Form im Chat, isSelf); nil: über den Namen (ns.IsMe, nicht bei geteiltem Vornamen)
+function W:Display(player, link, pick, roll, sticky, isMe)
     if not link then return end
     local cfg = ns.cfg.winner
     -- Mehr als erlaubt: die älteste Karte weicht sofort
     while #cards >= cfg.max do Release(cards[#cards]) end
 
-    local me = ns.SameName(ns.Short(player), ns.Short(UnitName("player")))
+    local me
+    if isMe ~= nil then me = isMe else me = ns.IsMe(player) end
     -- Ton, wenn du selbst gewinnst (nicht in der Edit-Mode-Vorschau)
     if me and cfg.sound and not sticky then pcall(ns.Sounds.Play, cfg.soundKey, cfg.soundChannel) end
     local c

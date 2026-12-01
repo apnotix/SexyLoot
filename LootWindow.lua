@@ -159,7 +159,11 @@ function LW:OnOpened(autoLoot)
     local cfg = ns.cfg.loot
     -- Schnell plündern: bei Auto-Loot sofort alles nehmen, das Fenster bleibt zu. Was nicht ging
     -- (volle Taschen, Bindungsabfrage), zeigt kurz danach der normale Weg.
-    if autoLoot and cfg.fastLoot and not self.preview then
+    -- Nur einmal je Beutefenster: bei vollen Taschen scheitert jedes LootSlot, der Server schickt LOOT_OPENED erneut (ohne LOOT_CLOSED)
+    -- und eine Schleife im Netzwerktakt wäre die Folge (OneForAll hat das erlebt: Spiel eingefroren). Wiederholt sich die Beute innerhalb
+    -- von 10 s, kommt statt dessen das normale Fenster.
+    if autoLoot and cfg.fastLoot and not self.preview and not (self.fastAt and GetTime() - self.fastAt < 10) then
+        self.fastAt = GetTime()
         wipe(slots)
         for i = GetNumLootItems(), 1, -1 do LootSlot(i) end
         C_Timer.After(0.4, function()
@@ -510,6 +514,7 @@ function LW:Init()
             LW:UpdateListener()
         elseif event == "LOOT_CLOSED" then
             lootOpen = false
+            LW.fastAt = nil
             LW:Close()
             LW:UpdateListener()
         elseif event == "LOOT_SLOT_CLEARED" then LW:OnCleared(a)

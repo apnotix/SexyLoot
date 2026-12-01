@@ -95,7 +95,7 @@ end
 -- Zeilen
 --------------------------------------------------------------------------
 
-local function Me() return ns.Short(UnitName("player")) end
+local function Me() return ns.UnitFullName("player") or ns.Short(UnitName("player")) end   -- voller Name ("Arak Steinfaust")
 
 -- Die drei Wahl-Buttons stehen nebeneinander unter der Leiste (Symbol + Text); alles darunter rückt um BTN_OFF
 local BTN_H, BTN_GAP = 22, 4
@@ -252,7 +252,7 @@ local function NewRow()
     r.bar.bg:SetAllPoints()
     r.bar.bg:SetColorTexture(0, 0, 0, 0.6)
     local SEM = LibStub("SexyEditMode-1.0", true)
-    if SEM and SEM.ShineBar then SEM:ShineBar(r.bar, { radius = 3, surround = { 0.145, 0.125, 0.10 } }) end   -- gläserner Glanz, runde Ecken
+    if SEM and SEM.ShineBar then SEM:ShineBar(r.bar, { radius = 3, surround = { 0.145, 0.125, 0.10 }, addon = "SexyLoot" }) end   -- gläserner Glanz, runde Ecken
 
     -- Spielerzeilen (siehe UpdateChips): Trennlinie, eine Zeile je Spieler, Ergebnisstreifen
     r.sep = r:CreateTexture(nil, "ARTWORK")
@@ -516,9 +516,11 @@ end
 -- Eintrag wird auf den längeren Namen gestellt, vorhandene Daten ziehen mit um.
 local function AddPlayer(r, name)
     name = ns.Short(name)   -- ohne Realm, sonst steht ein Spieler doppelt in der Liste
+    -- Ein bloßer Vorname ("Arak") wird mit dem vollen Namen zusammengelegt; teilt jemand deinen Vornamen, ist das nicht eindeutig
+    local merge = not ns.FirstNameShared()
     for i, n in ipairs(r.roster) do
         if n == name then return n end
-        if ns.SameName(n, name) then
+        if merge and ns.SameName(n, name) then
             if #name <= #n then return n end
             r.roster[i] = name
             for _, t in ipairs({ r.picks, r.rolls }) do
@@ -832,7 +834,8 @@ local function FindRow(itemID, rollID)
     end
 end
 
-function RF:Finish(r, winner)
+-- winnerIsMe: true/false, wenn eindeutig bekannt (Ich-Form im Chat, isSelf); nil: über den Namen entscheiden
+function RF:Finish(r, winner, winnerIsMe)
     if r.done then return end
     r.done, r.winner = true, winner
     -- Die Leiste läuft jetzt über die Standzeit leer (siehe OnUpdate)
@@ -845,7 +848,7 @@ function RF:Finish(r, winner)
     self:UpdateChips(r)
     ns.Feed:AddRoll(r)
     if winner and not r.preview then
-        ns.Winner:Display(winner, r.link, r.picks[winner] or "greed", r.rolls[winner])
+        ns.Winner:Display(winner, r.link, r.picks[winner] or "greed", r.rolls[winner], nil, winnerIsMe)
     end
     -- Das Fenster bleibt nach dem Wurf noch einige Sekunden stehen
     local gen = r.gen
@@ -864,7 +867,8 @@ function RF:OnChat(msg)
             if d.kind == "pick" and r then
                 player = AddPlayer(r, player)
                 r.picks[player] = d.choice
-                if ns.SameName(player, Me()) and not r.chosen then self:SetChoice(r, d.choice) end
+                -- deine Wahl: die Ich-Form ("Ihr habt Bedarf gewählt", ohne Spieler) oder dein Name (nur ohne geteilten Vornamen)
+                if (not t.player or ns.IsMe(player)) and not r.chosen then self:SetChoice(r, d.choice) end
                 self:UpdateChips(r)
             elseif d.kind == "roll" and r then
                 player = AddPlayer(r, player)
@@ -876,10 +880,10 @@ function RF:OnChat(msg)
                 if r then
                     player = AddPlayer(r, player)
                     r.picks[player] = r.picks[player] or "greed"
-                    self:Finish(r, player)
+                    self:Finish(r, player, not t.player)   -- Ich-Form "Ihr habt gewonnen": sicher du
                 else
                     ns.Feed:AddWin(player, t.item)
-                    ns.Winner:Display(player, t.item)
+                    ns.Winner:Display(player, t.item, nil, nil, nil, not t.player)
                 end
             elseif d.kind == "allpassed" then
                 if r then self:Finish(r, nil) end
@@ -917,7 +921,7 @@ function RF:OnHistory(encounterID, key)
     local r = FindRow(ns.ItemID(link), nil)
     if not r or r.done or r.fake then return end
 
-    local changed, winner = false, nil
+    local changed, winner, winnerIsMe = false, nil, nil
     for _, ri in ipairs(type(info.rollInfos) == "table" and info.rollInfos or {}) do
         local name = ri.playerName
         if type(name) == "string" and not (issecretvalue and issecretvalue(name)) then
@@ -926,18 +930,21 @@ function RF:OnHistory(encounterID, key)
             if pick and r.picks[name] ~= pick then
                 r.picks[name] = pick
                 changed = true
-                if (ri.isSelf == true or ns.SameName(name, Me())) and not r.chosen then self:SetChoice(r, pick) end
+                if (ri.isSelf == true or (ri.isSelf == nil and ns.IsMe(name))) and not r.chosen then self:SetChoice(r, pick) end
             end
             if type(ri.roll) == "number" and r.rolls[name] ~= ri.roll then
                 r.rolls[name] = ri.roll
                 changed = true
             end
-            if ri.isWinner == true then winner = name end
+            if ri.isWinner == true then
+                winner = name
+                if type(ri.isSelf) == "boolean" then winnerIsMe = ri.isSelf end
+            end
         end
     end
     if changed then self:UpdateChips(r) end
     if winner then
-        self:Finish(r, winner)
+        self:Finish(r, winner, winnerIsMe)
     elseif info.allPassed == true then
         self:Finish(r, nil)
     end
@@ -1129,7 +1136,7 @@ function RF:ImportHistory(r)
                     if pick then
                         r.picks[name] = pick
                         -- die eigene Wahl vor dem Reload: Buttons wieder sperren
-                        if ns.SameName(name, Me()) and not r.chosen then self:SetChoice(r, pick) end
+                        if ns.IsMe(name) and not r.chosen then self:SetChoice(r, pick) end
                     end
                     if roll then r.rolls[name] = roll end
                 end

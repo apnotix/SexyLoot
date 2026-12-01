@@ -17,7 +17,7 @@ Rollfenster mit den Würfen aller Spieler direkt am Item, ein Beutefenster im St
 
 ## 🎨 Einheitlicher Look
 
-Alle acht Fenster sehen gleich aus und passen zu **SexyQuestHelper**: dunkelbraune Fläche, 2-Pixel-Goldrand, Titelband mit Badge (z. B. Anzahl der Gegenstände), Karten mit feinen Trennlinien, farbige Etiketten für Zustände (grün, bernstein, grau, rot, blau) und ein grüner Aktionsknopf. Schrift: **Marcellus** für Titel, **Inter** für den übrigen Text (mitgeliefert, SIL Open Font License). Clients in Russisch, Koreanisch und Chinesisch behalten die Spielschrift.
+Alle acht Fenster sehen gleich aus und passen zu **SexyQuestHelper**: dunkelbraune Fläche, 2-Pixel-Goldrand, Titelband mit Badge (z. B. Anzahl der Gegenstände), Karten mit feinen Trennlinien, farbige Etiketten für Zustände (grün, bernstein, grau, rot, blau) und ein grüner Aktionsknopf. Schrift: **Morpheus** (Spielschrift) für Titel, **Inter** für den übrigen Text (mitgeliefert, SIL Open Font License). Clients in Russisch, Koreanisch und Chinesisch behalten die Spielschrift.
 
 Hintergrund und Rand sind fest und lassen sich nicht einstellen.
 
@@ -117,6 +117,11 @@ Ist das Inventar fast voll (Standard: höchstens 4 freie Plätze), erscheint ein
 
 ---
 
+### 📒 Ledger
+SexyLoot merkt sich, wofür Gold kam und ging: Beute (auch der Gruppenanteil), Quests, Händler (Verkauf, Einkauf), Reparatur, Auktionshaus, Post, Handel, Flüge, Lehrer und Sonstiges, je Charakter für 30 Tage, dazu die letzten 500 Buchungen. Der Tooltip des Geldfensters zeigt den heutigen Tag nach Art und die letzten 7 Tage. Ein **Klick** auf das Geldfenster (oder `/sl ledger`) öffnet das **Ledger-Fenster**: Zeitraum (heute, gestern, 7 Tage, 30 Tage), Charakter, Einnahmen/Ausgaben/Netto und die Ansichten **Verlauf** (Gold am Tagesende), **Tage** (Einnahmen und Ausgaben je Tag, Klick zeigt den Tag), **Kategorien** (je Kategorie Anzahl, Durchschnitt, Tagesverlauf, Anteil am Umsatz und Netto; Klick zeigt ihre Buchungen) und **Buchungen** (mit Suche und Filter).
+
+---
+
 ## 🛠️ Alles im Edit Mode einstellbar
 
 Öffne den **Edit Mode**, klicke ein SexyLoot-Fenster an und stell es ein. Der Dialog hat einklappbare Abschnitte (Darstellung, Andocken, Position und Größe, Sichtbarkeit) und stammt aus der eigenen Bibliothek **SexyEditMode**.
@@ -159,6 +164,11 @@ Marcellus und Inter liegen in `media/fonts` (SIL Open Font License, Lizenztexte 
 
 ---
 
+## 🎨 Gemeinsamer Stil
+Mit dem Haken **„Gemeinsamen Stil nutzen (SexyEditMode)“** oben in der Darstellung kommen Schriften, Titelgröße, Balkentextur, Fensterrahmen, Rand- und Hintergrundfarbe und Deckkraft aller Fenster (die Icon-Rahmen behalten die Qualitätsfarbe) aus SexyEditMode (/sem › SexyEditMode › Gemeinsamer Stil). Die Schriftgröße des Inhalts bleibt die eigene. Die eigenen Optionen für den Rest sind dann ausgeblendet und gelten wieder, sobald der Haken aus ist.
+
+---
+
 ## 📥 Installation
 
 1. Ordner `SexyLoot` in dein `Interface/AddOns`-Verzeichnis des Forever-Clients kopieren.
@@ -179,6 +189,7 @@ Marcellus und Inter liegen in `media/fonts` (SIL Open Font License, Lizenztexte 
 | `/sexyloot freeroll` | Beispiel-Würfe in „Freie Würfe“ |
 | `/sexyloot bags` | Aufräum-Dialog für die Taschen öffnen oder schließen |
 | `/sexyloot de` | Entzauber-Fenster öffnen oder schließen |
+| `/sexyloot ledger` | Ledger-Fenster öffnen oder schließen (auch Klick auf das Geldfenster) |
 | `/sexyloot price [Item]` | Zeigt, was jedes Preis-Addon für ein Item liefert |
 | `/sexyloot debug` | Debug-Ausgaben zu Würfen und Klicks ein- oder ausschalten |
 
