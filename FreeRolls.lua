@@ -193,7 +193,7 @@ function FR:Refresh()
         l.range:SetText(std and "" or ("|cff8a8a8a" .. e.min .. "-" .. e.max .. "|r"))
         l.check:SetShown(best and cfg.showCheck ~= false)
         if best then
-            l.bg:SetColorTexture(0.91, 0.76, 0.42, 0.20)
+            l.bg:SetColorTexture(SexyEditModeUI.GOLD[1], SexyEditModeUI.GOLD[2], SexyEditModeUI.GOLD[3], 0.20)
         else
             l.bg:SetColorTexture(1, 1, 1, (cfg.zebra ~= false and i % 2 == 0) and 0.05 or 0)
         end

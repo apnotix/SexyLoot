@@ -5,10 +5,10 @@ local ADDON, ns = ...
 -- Checkboxen sind im Standard immer false.
 -- Die Farben (bg, border; r, g, b, Deckkraft) sind fest und nicht einstellbar.
 -- Fenster im Look von SexyQuestHelper: dunkelbraune Fläche, Goldrand
-local PANEL_BG = { 0.08, 0.065, 0.05, 0.96 }
+local PANEL_BG = { 0.08, 0.065, 0.05, 1 }
 local GOLD = { 0.42, 0.34, 0.15, 1 }
 ns.defaults = {
-    roll = { cardOpacity = 1, nameSize = 0, showArmor = true, showBound = true, showBar = true, showTimer = true, btnLabels = true, showCheck = true, zebra = true, lineGap = 0, animate = true, hideRolls = false, growUp = false, gap = 10, size = 14, hold = 12, maxHeight = 440,
+    roll = { cardOpacity = 1, nameSize = 0, showArmor = true, showBound = true, showQuest = true, showBar = true, showTimer = true, btnLabels = true, showCheck = true, zebra = true, lineGap = 0, animate = true, hideRolls = false, growUp = false, gap = 10, size = 14, hold = 12, maxHeight = 440,
         bg = PANEL_BG, border = GOLD },
     freeroll = { single = false, size = 14, hold = 30, rows = 10, chanNum = 1, showRank = true, showButton = true, showBar = true, width = 260, lineGap = 0, showCheck = true, zebra = true,
         bg = PANEL_BG, border = GOLD },
@@ -17,12 +17,12 @@ ns.defaults = {
     loot = { auto = false, noAutoMoney = false, fastLoot = false, thr = 2, icon = 34, showPills = true, showAll = true, width = 250, nameSize = 0, rowGap = 0,
         bg = PANEL_BG, border = GOLD },
     feed = { hideStamp = false, sortPlayers = false, noFade = false, fade = 20, width = 340, height = 160, size = 15, lineGap = 0, outline = false, stampColor = { 0.53, 0.53, 0.53 },
-        bg = { 0.08, 0.065, 0.05, 0.88 }, border = GOLD },
+        bg = { 0.08, 0.065, 0.05, 1 }, border = GOLD },
     mine = { growDown = false, hideTime = false, hideValue = false, hideItemValue = false, noStack = false, rows = 7, showIcons = true, rowH = 20, width = 280, nameSize = 0, showCount = true,
         bg = PANEL_BG, border = GOLD },
     toast = { hideValue = false, hold = 6, rows = 6, splitMoney = false, rowH = 40, width = 300, showStripe = true, iconSize = 0, nameSize = 0, gap = 2, showCount = true },
     wallet = { showSell = true, width = 200, fontSize = 0, showLabels = true, ledger = true, bg = PANEL_BG, border = GOLD },
-    deButton = { showCount = true, onlyWithItems = false, size = 44, bg = PANEL_BG, border = GOLD },
+    deButton = { showCount = true, onlyWithItems = false, size = 40, bg = PANEL_BG, border = GOLD },
     disenchant = { rows = 10, minQuality = 2, maxQuality = 3, protectSets = true,
         bg = PANEL_BG, border = GOLD },
     bags = { width = 300, iconSize = 28, showIcon = true, showButton = true, disabled = false, threshold = 4, rows = 10, maxQuality = 2, showNoValue = false, onlyJunk = false, ignoreProf = true, noAutoOpen = false,
@@ -34,7 +34,7 @@ ns.Apply   = {}   -- ns.Apply[key](cfg) wendet die Einstellungen an
 ns.modules = {}   -- Module mit :Init()
 
 -- roll: Platz für etwa vier Rollzeilen, damit der Edit-Mode-Rahmen alle Zeilen umfasst
-local SIZES = { roll = { 300, 460 }, winner = { 480, 110 }, freeroll = { 260, 200 }, loot = { 250, 220 }, feed = { 340, 160 }, mine = { 280, 150 }, wallet = { 200, 44 }, toast = { 300, 252 }, bags = { 300, 46 }, deButton = { 44, 44 } }
+local SIZES = { roll = { 300, 460 }, winner = { 480, 110 }, freeroll = { 260, 200 }, loot = { 250, 220 }, feed = { 340, 160 }, mine = { 280, 150 }, wallet = { 200, 44 }, toast = { 300, 252 }, bags = { 300, 46 }, deButton = { 40, 40 } }
 local START = {
     roll = { 240, 520 },
     freeroll = { 1000, 400 },
@@ -97,9 +97,14 @@ function ns.MigrateOldOptions()
     SexyLootDB.optionsMigrated = true
 end
 
+-- Ebene (Strata) der Fenster: Fenster, die aufgehen und beachtet werden sollen, liegen über Gruppen- und Aktionsleisten anderer Addons (Daylight UI),
+-- sonst verschwindet z. B. das Beutefenster hinter den Gruppenrahmen. Die Dauer-Anzeigen (Feed, Meine Beute, Geld, Entzauber-Knopf) liegen auf HIGH, über den Einheiten- und Aktionsleisten (MEDIUM).
+local STRATA = { loot = "DIALOG", roll = "DIALOG", winner = "DIALOG", freeroll = "DIALOG", toast = "HIGH", bags = "HIGH", feed = "HIGH", mine = "HIGH", wallet = "HIGH", deButton = "HIGH" }
+
 function ns.CreateFrames()
     for key, size in pairs(SIZES) do
         local f = CreateFrame("Frame", "SexyLoot" .. key .. "Anchor", UIParent)
+        if STRATA[key] then f:SetFrameStrata(STRATA[key]) end
         f:SetSize(size[1], size[2])
         f:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", START[key][1], START[key][2])
         f:SetClampedToScreen(true)
@@ -190,19 +195,13 @@ end
 ns.HEAD = 30                               -- Höhe von Rahmen oben plus Titelband
 ns.INSET = 3                               -- Abstand des Inhalts zum Fensterrand (Rahmenstärke)
 ns.BACKDROP = {
-    bgFile = "Interface\\Tooltips\\UI-Tooltip-Background",
+    bgFile = "Interface\\Buttons\\WHITE8x8",
     edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
     edgeSize = 12,
     insets = { left = 3, right = 3, top = 3, bottom = 3 },
 }
 ns.BTN = { 0.15, 0.12, 0.07 }              -- Aktionsknopf in der Farbe des Titelbands (wie im Einstellungsfenster)
-ns.TONES = {
-    ok = { bg = { 0.082, 0.188, 0.11 }, fg = { 0.48, 0.88, 0.56 } },
-    warn = { bg = { 0.227, 0.173, 0.063 }, fg = { 0.94, 0.75, 0.29 } },
-    grey = { bg = { 0.16, 0.145, 0.12 }, fg = { 0.66, 0.61, 0.54 } },
-    lack = { bg = { 0.231, 0.102, 0.09 }, fg = { 1, 0.6, 0.56 } },
-    they = { bg = { 0.078, 0.157, 0.227 }, fg = { 0.53, 0.8, 1 } },
-}
+ns.TONES = SexyEditModeUI.TONES   -- Etikettenfarben (SexyEditMode; mit Daylight UI dessen Farben)
 
 -- Schriften: Morpheus (Spielschrift) für Titel, Inter für Text (SIL OFL, Lizenz in media/fonts).
 -- Fehlt eine Datei oder braucht die Clientsprache andere Zeichen (Kyrillisch, Asiatisch),
@@ -224,15 +223,15 @@ local OWN_TITLE, OWN_TEXT = ns.FONT_TITLE, ns.FONT_TEXT
 -- Schriftobjekte für FontStrings: SexyLootTitle (Band), SexyLootText (Namen), SexyLootSmall
 -- (Etiketten, Zahlen), SexyLootDim (Nebentext). title = true: Titelschrift, sonst Textschrift.
 local FONT_OBJECTS = {
-    { "SexyLootTitle", true, 14, 0.91, 0.76, 0.42 },
+    { "SexyLootTitle", true, 14, SexyEditModeUI.GOLD[1], SexyEditModeUI.GOLD[2], SexyEditModeUI.GOLD[3] },
     { "SexyLootText", false, 13, 0.95, 0.92, 0.86 },
     { "SexyLootSmall", false, 11, 0.95, 0.92, 0.86 },
     { "SexyLootDim", false, 11, 0.61, 0.57, 0.5 },
-    { "SexyLootButton", false, 12, 0.91, 0.76, 0.42 },
+    { "SexyLootButton", false, 12, SexyEditModeUI.GOLD[1], SexyEditModeUI.GOLD[2], SexyEditModeUI.GOLD[3] },
 }
 for _, o in ipairs(FONT_OBJECTS) do
     local f = CreateFont(o[1])
-    f:SetFont(o[2] and ns.FONT_TITLE or ns.FONT_TEXT, o[3], "")
+    f:SetFont(o[2] and ns.FONT_TITLE or ns.FONT_TEXT, o[3], o[2] and "OUTLINE" or "")
     f:SetTextColor(o[4], o[5], o[6])
     f:SetShadowColor(0, 0, 0, 1)
     f:SetShadowOffset(1, -1)
@@ -266,7 +265,7 @@ function ns.UpdateShared()
     local titleDelta = s and s.titleDelta or 0
     for _, o in ipairs(FONT_OBJECTS) do
         local f = _G[o[1]]
-        if f then f:SetFont(o[2] and ns.FONT_TITLE or ns.FONT_TEXT, o[3] + (o[2] and titleDelta or 0), "") end
+        if f then f:SetFont(o[2] and ns.FONT_TITLE or ns.FONT_TEXT, o[3] + (o[2] and titleDelta or 0), o[2] and "OUTLINE" or "") end
     end
 end
 
@@ -285,6 +284,12 @@ function ns.Edges(parent, thick, layer)
     function e:SetColorTexture(r, g, b, a)
         for _, x in ipairs(self) do x:SetColorTexture(r, g, b, a) end
     end
+    function e:SetShown(v)
+        for _, x in ipairs(self) do x:SetShown(v and true or false) end
+    end
+    function e:Show() self:SetShown(true) end
+    function e:Hide() self:SetShown(false) end
+    function e:IsShown() return self[1] and self[1]:IsShown() or false end
     return e
 end
 
@@ -296,7 +301,7 @@ function ns.Pill(parent)
     p.text:SetPoint("CENTER", p.tex, "CENTER")
     function p:Set(tone, text, width, height)
         local t = ns.TONES[tone]
-        self.tex:SetColorTexture(t.bg[1], t.bg[2], t.bg[3], 1)
+        SexyEditModeUI.Style:Pill(self.tex, t)
         self.text:SetTextColor(t.fg[1], t.fg[2], t.fg[3])
         self.text:SetText(text)
         self.tex:SetSize(width or (self.text:GetStringWidth() + 18), height or 16)
@@ -341,8 +346,8 @@ function ns.FramedPanel(parent, title)
     local f = CreateFrame("Frame", nil, parent, BackdropTemplateMixin and "BackdropTemplate" or nil)
     f:SetBackdrop(ns.BACKDROP)
     f.backdropInUse = ns.BACKDROP   -- ns.ApplyStyle tauscht ihn gegen den Rahmen des gemeinsamen Stils
-    f:SetBackdropColor(0.08, 0.065, 0.05, 0.96)
-    f:SetBackdropBorderColor(0.42, 0.34, 0.15, 1)
+    f:SetBackdropColor(0.08, 0.065, 0.05, 1)
+    f:SetBackdropBorderColor(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
     -- Dieselben Namen wie bisher (ns.ApplyStyle): f.fill = Fläche, f.accent = Rand
     f.fill = { SetColorTexture = function(_, r, g, b, a) f:SetBackdropColor(r, g, b, a) end }
     f.accent = { SetColorTexture = function(_, r, g, b, a) f:SetBackdropBorderColor(r, g, b, a) end }
@@ -351,8 +356,9 @@ function ns.FramedPanel(parent, title)
         f.band:SetPoint("TOPLEFT", ns.INSET, -ns.INSET)
         f.band:SetPoint("TOPRIGHT", -ns.INSET, -ns.INSET)
         f.band:SetHeight(ns.HEAD - ns.INSET)
-        f.band:SetColorTexture(0.15, 0.12, 0.07, 0.96)
+        f.band:SetColorTexture(SexyEditModeUI.BAND[1], SexyEditModeUI.BAND[2], SexyEditModeUI.BAND[3], 1)
         f.title = f:CreateFontString(nil, "OVERLAY", "SexyLootTitle")
+        if SexyEditModeUI and SexyEditModeUI.Style and SexyEditModeUI.Style.SpaceTitle then SexyEditModeUI.Style:SpaceTitle(f.title) end
         f.title:SetPoint("LEFT", f.band, "LEFT", 8, 0)
         f.title:SetText(title)
     end
@@ -373,11 +379,10 @@ function ns.FramedPanel(parent, title)
             self.badgeBg = self:CreateTexture(nil, "ARTWORK")
             self.badgeBg:SetPoint("RIGHT", self.band, "RIGHT", -(self.badgeInset or 6), 0)
             self.badgeBg:SetHeight(18)
-            self.badgeBg:SetColorTexture(0.165, 0.14, 0.10, 1)
             self.badgeText = self:CreateFontString(nil, "OVERLAY", "SexyLootSmall")
             self.badgeText:SetPoint("CENTER", self.badgeBg, "CENTER")
-            self.badgeText:SetTextColor(0.78, 0.73, 0.64)
         end
+        if SexyEditModeUI.Style.Badge then SexyEditModeUI.Style:Badge(self.badgeBg, self.badgeText) end   -- gemeinsamer Badge-Look (SexyEditMode)
         local show = text and text ~= "" and not self.headerHidden
         self.badgeBg:SetShown(show and true or false)
         self.badgeText:SetShown(show and true or false)
@@ -395,14 +400,14 @@ end
 function ns.StyleButton(b)
     b.bg:SetColorTexture(ns.BTN[1], ns.BTN[2], ns.BTN[3], 1)
     b.hl:SetColorTexture(1, 1, 1, 0.12)
-    b.text:SetTextColor(0.91, 0.76, 0.42)
+    b.text:SetTextColor(SexyEditModeUI.GOLD[1], SexyEditModeUI.GOLD[2], SexyEditModeUI.GOLD[3])
     b.text:SetFont(ns.FONT_TEXT, 12, "")
     if BackdropTemplateMixin and not b.rim then
         local rim = CreateFrame("Frame", nil, b, "BackdropTemplate")
         rim:SetAllPoints(b)
         rim:SetFrameLevel(b:GetFrameLevel() + 2)
         rim:SetBackdrop({ edgeFile = "Interface/Tooltips/UI-Tooltip-Border", edgeSize = 10 })
-        rim:SetBackdropBorderColor(0.42, 0.34, 0.15, 1)
+        rim:SetBackdropBorderColor(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
         b.rim = rim
     end
 end
@@ -415,7 +420,7 @@ function ns.Button(parent)
         hb.text:SetFontObject(SexyLootButton)
         -- Schrift ausdrücklich gold und ganz oben (über Rand und Fläche)
         hb.text:SetDrawLayer("OVERLAY", 7)
-        hb.text:SetTextColor(0.91, 0.76, 0.42, 1)
+        hb.text:SetTextColor(SexyEditModeUI.GOLD[1], SexyEditModeUI.GOLD[2], SexyEditModeUI.GOLD[3], 1)
         hb.text:SetAlpha(1)
         -- Nach frischem Login blieb der Text oft unsichtbar (nach /reload nicht): beim Einblenden und
         -- einmal verzögert Schrift, Farbe und Text neu setzen, damit das Layout der Schrift neu entsteht
@@ -424,7 +429,7 @@ function ns.Button(parent)
             local s = t:GetText() or ""
             t:SetFontObject(SexyLootButton)
             t:SetDrawLayer("OVERLAY", 7)
-            t:SetTextColor(0.91, 0.76, 0.42, 1)
+            t:SetTextColor(SexyEditModeUI.GOLD[1], SexyEditModeUI.GOLD[2], SexyEditModeUI.GOLD[3], 1)
             t:SetAlpha(1)
             t:SetText("")
             t:SetText(s)
@@ -585,9 +590,15 @@ function ns.ApplyStyle(panel, key)
     end
     local bg, bd = cfg.bg, cfg.border
     local alpha = cfg.opacity or bg[4]   -- Deckkraft des Fensters (Einstellung), sonst der Wert der Vorgabe
-    panel.fill:SetColorTexture(bg[1], bg[2], bg[3], alpha)
-    panel.accent:SetColorTexture(bd[1], bd[2], bd[3], bd[4])
-    if panel.band then panel.band:SetColorTexture(0.15, 0.12, 0.07, alpha) end
+    -- Daylight UI übernehmen (SexyEditMode): die Hülle von Daylight UI zeichnet Fläche und Rand, die eigene Fläche entfällt
+    local SEM = LibStub("SexyEditMode-1.0", true)
+    local skinned = SEM and SEM.Style and SEM.Style:Window(panel, ns.shared ~= nil)
+    panel.fill:SetColorTexture(bg[1], bg[2], bg[3], skinned and 0 or alpha)
+    panel.accent:SetColorTexture(bd[1], bd[2], bd[3], skinned and 0 or bd[4])
+    if panel.band then
+        local bc = ns.shared and ns.shared.band or { 0.15, 0.12, 0.07 }
+        panel.band:SetColorTexture(bc[1], bc[2], bc[3], alpha)
+    end
 end
 
 function ns.QualityColor(q)

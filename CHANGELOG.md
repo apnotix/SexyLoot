@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.35
+
+- The loot window, roll window, winner display and free rolls lie on the frame strata DIALOG, the loot popup and the bag warning on HIGH, so they are no longer hidden behind the group frames of other addons (Daylight UI). The always-on displays (feed, "Recently looted", money, disenchant button) lie on HIGH, above the unit and action bars (MEDIUM).
+- First-time setup: the small switches (grey items, money, fast looting, winner sound, animations) refresh their window at once, like the regular settings.
+- First-time setup (SexyEditMode, `/sem setup SexyLoot`; opens once after the update): switch the roll window, winner display, loot window, group feed, "Recently looted", loot popup, money, bag warning and disenchant button on or off (off hides the window, its position and settings stay); every window sits on its own tile with its preview inside; "Free rolls" has a tile; small tiles switch "pick up grey items", "fast looting", "pick up money automatically", "winner sound" and the animations of the roll window; the price source (auction or vendor price) and the bag warning threshold (8 / 4 / 2 free slots) are chosen on tiles with a picture. Needs the new SexyEditMode.
+- The badge in the title band (e.g. the session timer of "Recently looted") uses the shared badge look of SexyEditMode (`lib.Style:Badge`): the pill look of the label "N differences" of SexyQuestHelper (amber text on a dark amber fill, thin black outline).
+- Badges and pills (also the badge in the title band) have a light black 1 px outline.
+- Window titles in the title bands have a black outline.
+- The disenchant button is 40 px by default, the same size as the quest ledger button (was 44; a size you set yourself stays).
+- The disenchant window and its small strip have a close cross again (in the theme's style, like the bag clean-up dialog).
+- The red close crosses are gone from all windows (loot window, disenchanting and the bag banner; the ledger and the bag clean-up dialog keep their cross); the dialogs still close with Esc.
+- Ledger windows: a click brings the window to the front with all its content, so two overlapping ledgers (quest ledger over money ledger) no longer mix their parts.
+- Default opacity of all windows is now 100 % (before 96 %); the opacity sliders stay. Saved values are kept; the settings dialog, the ledgers and the title bands are opaque by default too. The window fill is now a solid texture: the tooltip texture used before was translucent even at 100 %.
+- Ledger: the footer line with the number of entries (also in "Kategorien") now sits at the bottom of the window instead of right below the list.
+- Ledger, view "Buchungen": the entries are tinted alternately (zebra), like the quest list of the SexyQuestHelper ledger.
+- Quest items in rolls: with SexyQuestHelper (from 1.0.38) the roll card says who in the group still needs the item for a quest, in gold under the item name ("Quest: Anna needs 2", "Quest: you need 1", several as "Quest: Anna 2, you 1"), in front of "Binds when picked up", and again in the item tooltip. It counts you through your whole quest log and members with SexyQuestHelper through the goals they send (same client language). New setting "Who needs the item for a quest (SexyQuestHelper)" in the roll window, on; also in the preview. The line under the item name now ends in front of the remaining time.
+
 ## 0.1.30
 
 - Settings ordered like in all Sexy addons: the look of every window is sorted into Content, Size and spacing, Font, Colors and background (by the key of each setting, so new settings fall in place by themselves), behavior follows in its own group. The price source (auction or vendor price) is set once on the new page "SexyLoot: General" instead of separately at four windows. "Hide button" of the disenchant button is gone: it did the same as the built-in "Hide"; a saved choice moves there.

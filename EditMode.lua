@@ -309,6 +309,7 @@ function ns.SetupEditMode()
         Slider("roll", "nameSize", T["Schriftgröße Name"], 0, 22, 1, Auto),
         Check("roll", "showArmor", T["Rüstungsetikett zeigen"]),
         Check("roll", "showBound", T["„Bindet beim Aufheben“ zeigen"]),
+        Check("roll", "showQuest", T["Wer den Gegenstand für eine Quest braucht (SexyQuestHelper)"]),
         Check("roll", "showBar", T["Zeitleiste zeigen"]),
         Check("roll", "showTimer", T["Restzeit zeigen"]),
         Check("roll", "btnLabels", T["Beschriftung der Buttons zeigen"]),
@@ -491,4 +492,116 @@ function ns.SetupEditMode()
         NoPreview(Check("wallet", "ledger", T["Einnahmen und Ausgaben im Tooltip (Ledger)"])),
         B(Button(T["Gespeicherte Charaktere zurücksetzen"], function() ns.Wallet:ResetChars() end)),
     })
+
+    -- Ersteinrichtung (SexyEditMode: Setup.lua): welche Fenster gewünscht sind; /sem setup SexyLoot öffnet sie wieder.
+    -- "Aus" heißt Ausblenden (Sichtbarkeit des Fensters in SexyLootDB.frames[key].hidden), Position und Einstellungen bleiben.
+    if SEM.RegisterSetup then
+        local function Window(key, name, hint)
+            return {
+                name = name, hint = hint, sample = ns.Samples and ns.Samples[key],
+                get = function()
+                    local f = SexyLootDB.frames and SexyLootDB.frames[key]
+                    return not (f and f.hidden)
+                end,
+                set = function(v)
+                    SexyLootDB.frames = SexyLootDB.frames or {}
+                    SexyLootDB.frames[key] = SexyLootDB.frames[key] or {}
+                    SexyLootDB.frames[key].hidden = (not v) and true or nil
+                end,
+            }
+        end
+        -- Bild der Preisquelle in der Kachel: ein Gegenstand mit seinem Wert, wie ihn Zuletzt gelootet und der Taschen-Hinweis zeigen
+        local function PriceScene(fr, value)
+            if not fr.icon then
+                fr.icon = fr:CreateTexture(nil, "ARTWORK")
+                fr.icon:SetSize(34, 34)
+                fr.icon:SetTexture("Interface/Icons/INV_Misc_Bag_08")
+                fr.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+                fr.icon:SetPoint("CENTER", fr, "CENTER", -90, 0)
+                fr.name = fr:CreateFontString(nil, "OVERLAY", "SexyLootText")
+                fr.name:SetPoint("BOTTOMLEFT", fr.icon, "RIGHT", 10, 1)
+                fr.name:SetText(T["Eisenbrosche"])
+                fr.name:SetTextColor(0.44, 0.69, 1)
+                fr.price = fr:CreateFontString(nil, "OVERLAY", "SexyLootText")
+                fr.price:SetPoint("TOPLEFT", fr.icon, "RIGHT", 10, -1)
+                fr.tag = fr:CreateFontString(nil, "OVERLAY", "SexyLootDim")
+                fr.tag:SetPoint("LEFT", fr.price, "RIGHT", 8, 0)
+            end
+            if value == "vendor" then
+                fr.price:SetText("45s")
+                fr.price:SetTextColor(0.95, 0.92, 0.86)
+                fr.tag:SetText(T["Händlerpreis"])
+            else
+                fr.price:SetText("1g 80s")
+                fr.price:SetTextColor(0.53, 0.8, 1)
+                fr.tag:SetText(T["Auktionspreis (Preis-Addon)"])
+            end
+        end
+        -- Bild des Taschen-Hinweises: zwölf Plätze, die freien (grün) am Ende; so viele freie Plätze, ab denen der Hinweis kommt
+        local function BagScene(fr, value)
+            if not fr.slots then
+                fr.slots = {}
+                for i = 1, 12 do
+                    local t = fr:CreateTexture(nil, "ARTWORK")
+                    t:SetSize(16, 16)
+                    t:SetPoint("CENTER", fr, "CENTER", (i - 6.5) * 20, 0)
+                    fr.slots[i] = t
+                end
+            end
+            for i = 1, 12 do
+                if i > 12 - value then fr.slots[i]:SetColorTexture(0.42, 0.85, 0.6, 0.9) else fr.slots[i]:SetColorTexture(0.35, 0.33, 0.3, 0.9) end
+            end
+        end
+        SEM:RegisterSetup("SexyLoot", {
+            tiles = true, tileHeight = 170, choiceHeight = 120, bigColumns = 4, smallColumns = 5,
+            choices = { { name = T["Preisquelle"], options = {
+                    { value = "auction", name = T["Auktionspreis (Preis-Addon)"], hint = T["Wert nach dem Preis-Addon (Auctionator, TSM, ...)"], scene = PriceScene },
+                    { value = "vendor", name = T["Händlerpreis"], hint = T["Was ein Händler zahlt"], scene = PriceScene },
+                },
+                get = function() return SexyLootDB.priceSource or "auction" end,
+                set = function(v)
+                    SexyLootDB.priceSource = v
+                    for _, k in ipairs({ "toast", "mine", "wallet" }) do ns.Refresh(k) end
+                end },
+                { name = T["Taschen-Hinweis ab"], options = {
+                    { value = 8, name = T("%d frei", 8), hint = T["Früh warnen"], scene = BagScene },
+                    { value = 4, name = T("%d frei", 4), hint = T["Mittel (Standard)"], scene = BagScene },
+                    { value = 2, name = T("%d frei", 2), hint = T["Spät warnen"], scene = BagScene },
+                },
+                get = function() return ns.cfg.bags.threshold end,
+                set = function(v) ns.cfg.bags.threshold = v; ns.Refresh("bags") end } },   -- Kachel-Ansicht: je Fenster eine Kachel mit seiner Vorschau darin
+            title = T["Willkommen bei SexyLoot"],
+            intro = T["Wähle, welche Fenster angezeigt werden sollen. Jede Kachel zeigt, wie das Fenster aussieht. Alles lässt sich später im Einstellungsfenster (/sem) ändern."],
+            toggles = {
+                Window("roll", T["Würfelfenster"], T["Würfeln um Gruppenbeute"]),
+                Window("freeroll", T["Freie Würfe"], T["Manuelle /roll-Würfe, z. B. bei Kisten"]),
+                Window("winner", T["Gewinner-Anzeige"], T["Der Gewinner groß in der Mitte"]),
+                Window("loot", T["Beutefenster"], T["Eigene Liste beim Plündern"]),
+                Window("feed", T["Gruppen-Feed"], T["Wer was erhält"]),
+                Window("mine", T["Zuletzt gelootet"], T["Deine Beute dieser Sitzung"]),
+                Window("toast", T["Loot-Einblendung"], T["Kurze Meldung bei neuer Beute"]),
+                Window("wallet", T["Geld"], T["Gold und Verkaufswert"]),
+                { name = T["Taschen-Hinweis"], hint = T["Warnt, wenn die Taschen voll werden"], sample = ns.Samples and ns.Samples.bags,
+                    get = function() return not ns.cfg.bags.disabled end,
+                    set = function(v) ns.cfg.bags.disabled = (not v) and true or false end },
+                Window("deButton", T["Entzauber-Knopf"], T["Items in den Taschen entzaubern"]),
+                -- Verhalten ohne eigenes Fenster: kleine Kacheln
+                { name = T["Graue Items einsammeln"], hint = T["Graue Items automatisch einsammeln"],
+                    get = function() return ns.cfg.loot.auto and true or false end,
+                    set = function(v) ns.cfg.loot.auto = v and true or false; ns.Refresh("loot") end },
+                { name = T["Geld automatisch einsammeln"], hint = T["Gold beim Plündern gleich nehmen"],
+                    get = function() return not ns.cfg.loot.noAutoMoney end,
+                    set = function(v) ns.cfg.loot.noAutoMoney = (not v) and true or false; ns.Refresh("loot") end },
+                { name = T["Gewinner-Ton"], hint = T["Ein Ton, wenn jemand gewinnt"],
+                    get = function() return ns.cfg.winner.sound and true or false end,
+                    set = function(v) ns.cfg.winner.sound = v and true or false; ns.Refresh("winner") end },
+                { name = T["Animationen"], hint = T["Das Würfelfenster bewegt sich"],
+                    get = function() return ns.cfg.roll.animate ~= false end,
+                    set = function(v) ns.cfg.roll.animate = v and true or false; ns.Refresh("roll") end },
+                { name = T["Schnell plündern"], hint = T["Bei Auto-Loot ohne Fenster"],
+                    get = function() return ns.cfg.loot.fastLoot and true or false end,
+                    set = function(v) ns.cfg.loot.fastLoot = v and true or false; ns.Refresh("loot") end },
+            },
+        })
+    end
 end

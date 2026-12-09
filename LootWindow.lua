@@ -27,12 +27,12 @@ local function MakeRow(i)
     -- Kartenfläche mit Trennlinie, wie die Zeilen im Questfenster
     b.bg = b:CreateTexture(nil, "BACKGROUND")
     b.bg:SetAllPoints()
-    b.bg:SetColorTexture(0.145, 0.125, 0.10, 1)
+    b.bg:SetColorTexture(SexyEditModeUI.ROWBG[1], SexyEditModeUI.ROWBG[2], SexyEditModeUI.ROWBG[3], 1)
     b.divider = b:CreateTexture(nil, "BORDER")
     b.divider:SetPoint("TOPLEFT")
     b.divider:SetPoint("TOPRIGHT")
     b.divider:SetHeight(1)
-    b.divider:SetColorTexture(0.21, 0.19, 0.14, 1)
+    b.divider:SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
 
     b.qual = b:CreateTexture(nil, "BACKGROUND", nil, 1)
     b.icon = b:CreateTexture(nil, "ARTWORK")
@@ -86,7 +86,7 @@ function LW:Draw()
         local d = slots[i]
         if d then
             row.data = d
-            row.bg:SetColorTexture(0.145, 0.125, 0.10, cfg.opacity or 1)   -- Karten folgen der Deckkraft des Fensters
+            row.bg:SetColorTexture(SexyEditModeUI.ROWBG[1], SexyEditModeUI.ROWBG[2], SexyEditModeUI.ROWBG[3], cfg.opacity or 1)   -- Karten folgen der Deckkraft des Fensters
             row:SetSize(width - 2 * ns.INSET, h + 4)
             row:ClearAllPoints()
             row:SetPoint("TOPLEFT", panel, "TOPLEFT", ns.INSET, -(HEAD() + (i - 1) * (h + 4 + gap)))
@@ -417,6 +417,8 @@ function LW:Init()
     panel.badgeInset = 28   -- Platz für den Schließen-Knopf
 
     closeBtn = CreateFrame("Button", nil, panel, "UIPanelCloseButton")
+    -- ohne Schließen-Kreuz (bleibt versteckt, auch wenn der Code es zeigen will)
+    closeBtn:Hide(); closeBtn.Show = function() end; closeBtn.SetShown = function() end
     closeBtn:SetPoint("TOPRIGHT", 2, 2)
     closeBtn:SetScale(0.8)
     closeBtn:SetScript("OnClick", function()
@@ -429,10 +431,10 @@ function LW:Init()
     foot:SetPoint("BOTTOMLEFT", ns.INSET, ns.INSET)
     foot:SetPoint("BOTTOMRIGHT", -ns.INSET, ns.INSET)
     foot:SetHeight(FOOT - ns.INSET)
-    foot:SetColorTexture(0.114, 0.078, 0.05, 1)   -- Fußleiste wie im Einstellungsfenster, mit Linie darüber
+    foot:SetColorTexture(SexyEditModeUI.BAND[1], SexyEditModeUI.BAND[2], SexyEditModeUI.BAND[3], 1)   -- Fußleiste wie im Einstellungsfenster, mit Linie darüber
     panel.footTex = foot
     local footLine = panel:CreateTexture(nil, "BACKGROUND", nil, 2)
-    footLine:SetColorTexture(0.24, 0.185, 0.122, 1)
+    footLine:SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
     footLine:SetPoint("BOTTOMLEFT", foot, "TOPLEFT")
     footLine:SetPoint("BOTTOMRIGHT", foot, "TOPRIGHT")
     footLine:SetHeight(1)

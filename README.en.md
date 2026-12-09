@@ -23,6 +23,10 @@ Background and border are fixed and cannot be changed.
 
 ---
 
+## 🧭 First-time setup
+
+After the first start a window opens with a tile per window (roll window, free rolls, winner display, loot window, group feed, recently looted, loot popup, money, bag warning, disenchant button) with its preview (click = on/off; off only hides), plus the price source, the number of free slots at which the bag warning appears, and a few switches (grey items, money, fast looting, winner sound, animations). `/sem setup SexyLoot` brings it back any time.
+
 ## ✨ What SexyLoot does
 
 ### 🎲 Roll window: Need, Greed, Pass
@@ -32,6 +36,7 @@ No more guessing who rolled what. One "Group roll" window with the count in its 
 - 🏆 **Winner at a glance:** the winner gets a check mark, Need beats Greed.
 - ⏱️ **Timer bar:** it turns red when time is running out.
 - 🔍 **Tooltips:** hover the item to see the game's normal item tooltip.
+- 📜 **Quest items:** with **SexyQuestHelper** the card shows under the name who in the group still needs the item for a quest ("Quest: Anna needs 2").
 - 🔒 **Honest buttons:** they only lock once your choice has actually gone through. If you cancel the confirmation on a Bind-on-Pickup item, you can still choose again.
 - ⬆️ **Growth direction** up or down, with adjustable spacing.
 - 📋 **Rolls as a table:** every player gets their own line with class-colored name, a label for the choice (Need green, Greed amber, Pass grey, "waiting" grey) and the roll on the right. Best result on top, passes dimmed, the winner in gold with a check mark. Font size adjustable.
@@ -142,7 +147,7 @@ Open **Edit Mode**, click a SexyLoot window and adjust it. The dialog has collap
 
 | Window | Options |
 | --- | --- |
-| 🎲 Roll window | Hide rolls on the item · Let new windows grow upward · Animations · Spacing between windows · Font size of rolls · Maximum list height · Show window after the roll (seconds) |
+| 🎲 Roll window | Who needs the item for a quest (SexyQuestHelper) · Hide rolls on the item · Let new windows grow upward · Animations · Spacing between windows · Font size of rolls · Maximum list height · Show window after the roll (seconds) |
 | 🎯 Free rolls | Show even for a single roller · Clear list after (seconds without a roll) · Maximum rows · Font size · Switch announce channel · Channel number · Start test rolls |
 | 🏆 Winner announcement | Font size · Display time · Winners shown at once · Show test winner |
 | 🎁 Loot window | Auto-loot grey items · Do not loot money automatically · Group loot label from quality · Icon size · Set or remove hotkey for "Loot all" · Open test loot |

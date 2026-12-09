@@ -5,6 +5,12 @@ if not (SEM and SEM.RegisterNews) then return end
 
 SEM:RegisterNews("SexyLoot", {
 	color = { 0.79, 0.64, 0.35 },
+	{ v = "0.1.35",
+		{ "Ersteinrichtung", "Beim ersten Start öffnet sich ein Fenster mit einer Kachel je Fenster samt Vorschau (ein/aus), dazu Preisquelle, Schwelle des Taschen-Hinweises und ein paar Schalter. Mit /sem setup SexyLoot öffnest du es wieder.",
+		  "First-time setup", "At the first start a window opens with a tile per window and its preview (on/off), plus the price source, the bag warning threshold and a few switches. /sem setup SexyLoot opens it again." },
+		{ "Quest-Gegenstände", "Mit SexyQuestHelper steht auf der Würfelkarte, wer in der Gruppe den Gegenstand noch für eine Quest braucht, etwa „Quest: Anna braucht 2“.",
+		  "Quest items", "With SexyQuestHelper the roll card shows who in the group still needs the item for a quest, like \"Quest: Anna needs 2\"." },
+	},
 	{ v = "0.1.30",
 		{ "Einstellungen geordnet", "Die Darstellung jedes Fensters ist wie in allen Sexy-Addons geordnet: Inhalt, Größe und Abstände, Schrift, Farben und Hintergrund. Die Preisquelle steht nur noch einmal, auf der neuen Seite „SexyLoot: Allgemein“.",
 		  "Settings ordered", "The look of every window is ordered like in all Sexy addons: content, size and spacing, font, colors and background. The price source is set once, on the new page \"SexyLoot: General\"." },

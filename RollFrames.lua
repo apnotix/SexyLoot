@@ -118,7 +118,7 @@ local function MakeButton(row, kind, index)
     b.rim:SetAllPoints(b)
     b.rim:SetFrameLevel(b:GetFrameLevel() + 2)
     b.rim:SetBackdrop({ edgeFile = "Interface/Tooltips/UI-Tooltip-Border", edgeSize = 10 })
-    b.rim:SetBackdropBorderColor(0.42, 0.34, 0.15, 1)
+    b.rim:SetBackdropBorderColor(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
     -- Hover: Fläche hellt leicht auf, zarter goldener Rand; gewählt: voller goldener Rand
     b.hover = b:CreateTexture(nil, "BACKGROUND", nil, 1)
     b.hover:SetAllPoints()
@@ -127,7 +127,7 @@ local function MakeButton(row, kind, index)
     function b:UpdateEdges()
         if self.chosen then self.rim:SetBackdropBorderColor(0.91, 0.76, 0.42, 1)
         elseif self.hovering then self.rim:SetBackdropBorderColor(0.7, 0.58, 0.3, 1)
-        else self.rim:SetBackdropBorderColor(0.42, 0.34, 0.15, 1) end
+        else self.rim:SetBackdropBorderColor(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1) end
     end
     function b:ShowChosen(on)
         self.chosen = on and true or false
@@ -186,7 +186,7 @@ local function NewRow()
     local r = CreateFrame("Frame", nil, win)
     r.fill = r:CreateTexture(nil, "BACKGROUND")
     r.fill:SetAllPoints()
-    r.fill:SetColorTexture(0.145, 0.125, 0.10, 1)
+    r.fill:SetColorTexture(SexyEditModeUI.ROWBG[1], SexyEditModeUI.ROWBG[2], SexyEditModeUI.ROWBG[3], 1)
     r:SetWidth(WIDTH - 16)
     r:SetHeight(70 + BTN_OFF)
 
@@ -207,6 +207,7 @@ local function NewRow()
         -- ist die ID ungültig (leerer Tooltip): dann gilt der Item-Link.
         if r.rollID and not r.fake and not r.done then GameTooltip:SetLootRollItem(r.rollID)
         elseif r.link then GameTooltip:SetHyperlink(r.link) end
+        if r.questText and ns.cfg.roll.showQuest ~= false then GameTooltip:AddLine(r.questText, 0.91, 0.76, 0.42) end
         if (r.nLines or 0) > 0 then
             GameTooltip:AddLine(" ")
             GameTooltip:AddLine(T["Klick: Zeile ein- oder ausklappen"], 0.6, 0.6, 0.6)
@@ -256,7 +257,7 @@ local function NewRow()
 
     -- Spielerzeilen (siehe UpdateChips): Trennlinie, eine Zeile je Spieler, Ergebnisstreifen
     r.sep = r:CreateTexture(nil, "ARTWORK")
-    r.sep:SetColorTexture(0.21, 0.19, 0.14, 1)
+    r.sep:SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
     r.sep:SetHeight(1)
     r.sep:SetPoint("TOPLEFT", 8, -(60 + BTN_OFF))
     r.sep:SetPoint("TOPRIGHT", -8, -(60 + BTN_OFF))
@@ -274,7 +275,7 @@ local function NewRow()
     r.sumBtn:SetScript("OnEnter", function(self) RF:ShowPlayerTip(r, self) end)
     r.sumBtn:SetScript("OnLeave", GameTooltip_Hide)
     r.resultBg = r:CreateTexture(nil, "ARTWORK")
-    r.resultBg:SetColorTexture(0.91, 0.76, 0.42, 0.14)
+    r.resultBg:SetColorTexture(SexyEditModeUI.GOLD[1], SexyEditModeUI.GOLD[2], SexyEditModeUI.GOLD[3], 0.14)
     r.result = r:CreateFontString(nil, "OVERLAY", "SexyLootTitle")
     r.result:SetJustifyH("CENTER")
 
@@ -596,7 +597,7 @@ end
 -- Darstellung einer Karte nach den Einstellungen: Deckkraft, Schrift, Etiketten, Leiste, Zeit, Button-Beschriftung
 function RF:Look(r)
     local cfg = ns.cfg.roll
-    r.fill:SetColorTexture(0.145, 0.125, 0.10, cfg.cardOpacity or 1)
+    r.fill:SetColorTexture(SexyEditModeUI.ROWBG[1], SexyEditModeUI.ROWBG[2], SexyEditModeUI.ROWBG[3], cfg.cardOpacity or 1)
     if (cfg.nameSize or 0) > 0 then
         r.name:SetFont(r.nameFont[1], cfg.nameSize, r.nameFont[3])
     elseif r.nameFont[1] then
@@ -610,7 +611,13 @@ function RF:Look(r)
         r.armor:Hide()
         r.sub:SetPoint("TOPLEFT", r.name, "BOTTOMLEFT", 0, -3)
     end
-    r.sub:SetShown(cfg.showBound ~= false)
+    r.sub:SetPoint("RIGHT", r, "RIGHT", -64, 0)   -- endet vor der Restzeit
+    -- Unterzeile: zuerst, wer den Gegenstand für eine Quest braucht (gold), dann "Bindet beim Aufheben"
+    local subParts = {}
+    if r.questText and cfg.showQuest ~= false then subParts[#subParts + 1] = "|cffe8c26a" .. r.questText .. "|r" end
+    if r.bop and cfg.showBound ~= false then subParts[#subParts + 1] = ITEM_BIND_ON_PICKUP or "Binds when picked up" end
+    r.sub:SetText(table.concat(subParts, "  "))
+    r.sub:SetShown(#subParts > 0)
     if cfg.showBar == false then r.bar:Hide() elseif r.expires then r.bar:Show() end
     r.timerText:SetShown(cfg.showTimer ~= false)
     for _, k in ipairs(KINDS) do r.btn[k]:SetLabel(r.btn[k].text:GetText()) end
@@ -673,7 +680,7 @@ function RF:UpdateChips(r)
         l.check:SetShown(winner and ns.cfg.roll.showCheck ~= false)
         -- Hintergrund: Gewinner golden, sonst feine Streifen
         if winner then
-            l.bg:SetColorTexture(0.91, 0.76, 0.42, 0.20)
+            l.bg:SetColorTexture(SexyEditModeUI.GOLD[1], SexyEditModeUI.GOLD[2], SexyEditModeUI.GOLD[3], 0.20)
         else
             l.bg:SetColorTexture(1, 1, 1, (ns.cfg.roll.zebra ~= false and i % 2 == 0) and 0.05 or 0)
         end
@@ -755,6 +762,23 @@ function RF:SetChoice(r, kind)
     end
 end
 
+-- Quest-Gegenstand: wer in der Gruppe ihn noch für eine Quest braucht ("Quest: Anna braucht 2"). Die Daten kommen aus
+-- SexyQuestHelper (SexyQuestHelperAPI.ItemNeeders: du über dein Questlog, Mitspieler mit dem Addon über ihre Ziele); ohne nil.
+local function QuestNeedText(itemName)
+    local api = _G.SexyQuestHelperAPI
+    if not (api and api.ItemNeeders and itemName) then return nil end
+    local ok, list = pcall(api.ItemNeeders, itemName)
+    if not ok or type(list) ~= "table" or #list == 0 then return nil end
+    if #list == 1 then
+        local e = list[1]
+        if e.me then return T("Quest: du brauchst %d", e.need) end
+        return T("Quest: %s braucht %d", ns.Short(e.name), e.need)
+    end
+    local parts = {}
+    for _, e in ipairs(list) do parts[#parts + 1] = (e.me and T["du"] or ns.Short(e.name)) .. " " .. e.need end
+    return T("Quest: %s", table.concat(parts, ", "))
+end
+
 local function Fill(r, link, tex, name, count, quality, bop, duration)
     r.link = link
     r.icon:SetTexture(tex)
@@ -762,7 +786,8 @@ local function Fill(r, link, tex, name, count, quality, bop, duration)
     r.qual:SetColorTexture(cr, cg, cb, 1)
     r.name:SetText(((count or 1) > 1 and (count .. "x ") or "") .. (name or "?"))
     r.name:SetTextColor(cr, cg, cb)
-    r.sub:SetText(bop and (ITEM_BIND_ON_PICKUP or "Binds when picked up") or "")
+    r.bop = bop and true or false
+    r.questText = QuestNeedText(name)
     -- Rüstungsklasse nur bei echter Rüstung (Klasse 4, Unterklasse 1-4); Schilde, Schmuck usw. bekommen keins
     local armorName
     local _, itemType, subType, equipLoc, _, classID, subClassID = ns.GetItemInfoInstant(link)

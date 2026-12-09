@@ -23,6 +23,10 @@ Hintergrund und Rand sind fest und lassen sich nicht einstellen.
 
 ---
 
+## 🧭 Ersteinrichtung
+
+Nach dem ersten Start öffnet sich ein Fenster mit einer Kachel je Fenster (Würfelfenster, Freie Würfe, Gewinner-Anzeige, Beutefenster, Gruppen-Feed, Zuletzt gelootet, Loot-Einblendung, Geld, Taschen-Hinweis, Entzauber-Knopf) samt Vorschau (Klick = ein/aus; aus blendet nur aus), dazu die Preisquelle, ab wie vielen freien Plätzen der Taschen-Hinweis kommt, und ein paar Schalter (graue Items, Geld, schnelles Plündern, Gewinner-Ton, Animationen). Mit `/sem setup SexyLoot` kommst du jederzeit zurück.
+
 ## ✨ Das kann SexyLoot
 
 ### 🎲 Rollfenster: Bedarf, Gier, Passen
@@ -32,6 +36,7 @@ Kein Rätselraten mehr, wer was gewürfelt hat. Ein Fenster „Gruppenwurf“ mi
 - 🏆 **Gewinner auf einen Blick:** Der Sieger bekommt einen Haken, Bedarf schlägt Gier.
 - ⏱️ **Timer-Leiste:** Sie wird rot, wenn die Zeit knapp wird.
 - 🔍 **Tooltips:** Fahr über das Item und sieh den normalen Item-Tooltip des Spiels.
+- 📜 **Quest-Gegenstände:** Mit **SexyQuestHelper** steht unter dem Namen, wer in der Gruppe den Gegenstand noch für eine Quest braucht („Quest: Anna braucht 2“).
 - 🔒 **Ehrliche Buttons:** Sie sperren erst, wenn deine Wahl wirklich angekommen ist. Bricht du bei einem Bind-on-Pickup-Item die Nachfrage ab, kannst du noch einmal wählen.
 - ⬆️ **Wachstumsrichtung** nach oben oder unten, mit einstellbarem Abstand.
 - 📋 **Würfe als Tabelle:** Jeder Spieler hat eine eigene Zeile mit Name in Klassenfarbe, einem Etikett für die Wahl (Bedarf grün, Gier bernstein, Passen grau, „wartet“ grau) und dem Wurf rechts. Bestes Ergebnis oben, Passen gedimmt, der Gewinner golden mit Haken. Schriftgröße einstellbar.
@@ -142,7 +147,7 @@ SexyLoot merkt sich, wofür Gold kam und ging: Beute (auch der Gruppenanteil), Q
 
 | Fenster | Optionen |
 | --- | --- |
-| 🎲 Rollfenster | Würfe am Item ausblenden · Neue Fenster nach oben wachsen lassen · Animationen · Abstand zwischen Fenstern · Schriftgröße der Würfe · Maximale Höhe der Liste · Fenster nach dem Wurf anzeigen (Sekunden) |
+| 🎲 Rollfenster | Wer den Gegenstand für eine Quest braucht (SexyQuestHelper) · Würfe am Item ausblenden · Neue Fenster nach oben wachsen lassen · Animationen · Abstand zwischen Fenstern · Schriftgröße der Würfe · Maximale Höhe der Liste · Fenster nach dem Wurf anzeigen (Sekunden) |
 | 🎯 Freie Würfe | Schon bei einem Würfler anzeigen · Liste leeren nach (Sekunden ohne Wurf) · Maximale Zeilen · Schriftgröße · Ansage-Kanal wechseln · Kanal-Nummer · Test-Würfe starten |
 | 🏆 Gewinner-Anzeige | Schriftgröße · Anzeigedauer · Gleichzeitig angezeigte Gewinner · Test-Gewinner anzeigen |
 | 🎁 Beutefenster | Graue Items automatisch einsammeln · Geld nicht automatisch einsammeln · Schnell plündern · Gruppenloot-Markierung ab Qualität · Symbolgröße · Hotkey für „Alles nehmen“ festlegen oder entfernen · Testbeute öffnen |

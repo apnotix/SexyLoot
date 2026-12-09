@@ -19,7 +19,7 @@ end
 local entries, rows = {}, {}
 local driver
 local M = ns.Motion
-local GOLD = { 0.91, 0.76, 0.42 }
+local GOLD = SexyEditModeUI.GOLD   -- dieselbe Tabelle: folgt Daylight UI (SexyEditMode, Style.lua)
 
 local function Coins(copper)
     return GetCoinTextureString and GetCoinTextureString(copper, 11) or GetMoneyString(copper)
@@ -144,8 +144,8 @@ local function MakeRow(i)
     r:SetSize(WIDTH, ROWH)
     r.bg = r:CreateTexture(nil, "BACKGROUND")
     r.bg:SetAllPoints()
-    r.bg:SetColorTexture(0.08, 0.065, 0.05, 0.94)
-    ns.Edges(r, 1):SetColorTexture(0.21, 0.19, 0.14, 1)   -- dünner Rahmen wie die Trennlinien im Questfenster
+    r.bg:SetColorTexture(SexyEditModeUI.BG[1], SexyEditModeUI.BG[2], SexyEditModeUI.BG[3], 1)
+    ns.Edges(r, 1):SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)   -- dünner Rahmen wie die Trennlinien im Questfenster
     r.bar = r:CreateTexture(nil, "BORDER")
     r.bar:SetPoint("TOPLEFT")
     r.bar:SetPoint("BOTTOMLEFT")
@@ -286,11 +286,11 @@ function Toast:Layout()
         if e.money then
             -- Geld: Münzsymbol, links der Name "Geld", der Betrag in der Wertspalte rechts, genau dort, wo bei
             -- Items der Wert steht (feste Stelle, egal wie hoch der Betrag ist)
-            r.bar:SetColorTexture(0.91, 0.76, 0.42, 1)
-            r.iborder:SetColorTexture(0.91, 0.76, 0.42, 1)
+            r.bar:SetColorTexture(SexyEditModeUI.GOLD[1], SexyEditModeUI.GOLD[2], SexyEditModeUI.GOLD[3], 1)
+            r.iborder:SetColorTexture(SexyEditModeUI.GOLD[1], SexyEditModeUI.GOLD[2], SexyEditModeUI.GOLD[3], 1)
             r.icon:SetTexture("Interface/Icons/INV_Misc_Coin_01")
             r.name:SetText(T["Geld"])
-            r.name:SetTextColor(0.91, 0.76, 0.42)
+            r.name:SetTextColor(SexyEditModeUI.GOLD[1], SexyEditModeUI.GOLD[2], SexyEditModeUI.GOLD[3])
             r.quest:Hide()
             r.pill:Hide()
             r.name:ClearAllPoints()

@@ -90,7 +90,7 @@ function ns.Samples.roll(host, c)
             b.rim = CreateFrame("Frame", nil, b, "BackdropTemplate")
             b.rim:SetAllPoints(b)
             b.rim:SetBackdrop({ edgeFile = "Interface/Tooltips/UI-Tooltip-Border", edgeSize = 10 })
-            b.rim:SetBackdropBorderColor(0.42, 0.34, 0.15, 1)
+            b.rim:SetBackdropBorderColor(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
             b.icon = b:CreateTexture(nil, "ARTWORK")
             b.icon:SetSize(BTN_H - 4, BTN_H - 4)
             b.icon:SetTexture(TEX[kind])
@@ -104,7 +104,7 @@ function ns.Samples.roll(host, c)
         end
 
         card.sep = card:CreateTexture(nil, "ARTWORK")
-        card.sep:SetColorTexture(0.21, 0.19, 0.14, 1)
+        card.sep:SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
         card.sep:SetHeight(1)
         card.sep:SetPoint("TOPLEFT", 8, -(60 + BTN_OFF))
         card.sep:SetPoint("TOPRIGHT", -8, -(60 + BTN_OFF))
@@ -160,7 +160,12 @@ function ns.Samples.roll(host, c)
     else
         card.bound:SetPoint("TOPLEFT", card.name, "BOTTOMLEFT", 0, -3)
     end
-    card.bound:SetShown(cfg.showBound ~= false)
+    -- Unterzeile wie auf der echten Karte: wer den Gegenstand für eine Quest braucht (gold), dann "Bindet beim Aufheben"
+    local quest = cfg.showQuest ~= false
+    local boundText = cfg.showBound ~= false and (ITEM_BIND_ON_PICKUP or "Binds when picked up") or nil
+    local questText = T("Quest: %s braucht %d", "Anna", 2)
+    card.bound:SetText((quest and ("|cffe8c26a" .. questText .. "|r" .. (boundText and "  " or "")) or "") .. (boundText or ""))
+    card.bound:SetShown(quest or boundText ~= nil)
     card.bar:SetShown(cfg.showBar ~= false)
     card.time:SetShown(cfg.showTimer ~= false)
     local labels = cfg.btnLabels ~= false
@@ -235,7 +240,9 @@ function ns.Samples.roll(host, c)
             { name = T["Name"], x = 60, y = cardTop + 8, w = math.min(card.name:GetStringWidth() + 4, WIDTH - 90), h = math.max(14, cfg.nameSize or 0), jump = "roll.nameSize" },
             armor and { name = T["Etikett"], x = 60, y = cardTop + 26, w = 50, h = 16, jump = "roll.showArmor" }
                 or { name = T["Etikett"], x = 60, y = cardTop + 24, w = 70, h = 6, jump = "roll.showArmor" },
-            cfg.showBound ~= false and { name = T["Bindet beim Aufheben"], x = armor and 116 or 60, y = cardTop + 26, w = 120, h = 16, jump = "roll.showBound" }
+            quest and { name = T["Quest"], x = armor and 116 or 60, y = cardTop + 26, w = 110, h = 16, jump = "roll.showQuest" }
+                or { name = T["Quest"], x = 210, y = cardTop + 24, w = 40, h = 6, jump = "roll.showQuest" },
+            cfg.showBound ~= false and { name = T["Bindet beim Aufheben"], x = (armor and 116 or 60) + (quest and 114 or 0), y = cardTop + 26, w = 120, h = 16, jump = "roll.showBound" }
                 or { name = T["Bindet beim Aufheben"], x = 140, y = cardTop + 24, w = 60, h = 6, jump = "roll.showBound" },
             { name = T["Restzeit"], x = WIDTH - 60, y = cardTop + 33, w = 44, h = 12, jump = "roll.showTimer" },
             { name = T["Restzeit-Leiste"], x = 14, y = cardTop + 50, w = WIDTH - 28, h = 6, jump = "roll.showBar" },

@@ -23,7 +23,7 @@ local ART_ROW_H = 23       -- Zeilen unter "Nach Art"
 local COL_CHAR = 110        -- Spalte Charakter
 local COL_AMOUNT = 108      -- Spalte Betrag (Badge)
 
-local GOLD = { 0.91, 0.76, 0.42 }
+local GOLD = SexyEditModeUI.GOLD   -- dieselbe Tabelle: folgt Daylight UI (SexyEditMode, Style.lua)
 local DIM = { 0.66, 0.61, 0.54 }
 local GREEN = { 0.48, 0.88, 0.56 }
 local RED = { 1, 0.6, 0.56 }
@@ -39,7 +39,7 @@ local VIEWS = { { key = "trend", label = "Verlauf" }, { key = "days", label = "T
     { key = "entries", label = "Buchungen" } }
 -- Etikett je Art: eine eigene Farbe je Kategorie (Hintergrund, Schrift). Grün und Rot sind dem Betrag vorbehalten (Einnahme/Ausgabe).
 local KIND_COLOR = {
-    loot = { { 0.23, 0.17, 0.06 }, { 0.94, 0.75, 0.29 } },       -- Beute: Gold
+    loot = { { SexyEditModeUI.ACCENT[1] * 0.24, SexyEditModeUI.ACCENT[2] * 0.24, SexyEditModeUI.ACCENT[3] * 0.24 }, { SexyEditModeUI.ACCENT[1], SexyEditModeUI.ACCENT[2], SexyEditModeUI.ACCENT[3] } },       -- Beute: Gold
     quest = { { 0.165, 0.114, 0.227 }, { 0.79, 0.64, 1 } },      -- Quests: Violett
     vendor = { { 0.078, 0.157, 0.227 }, { 0.53, 0.8, 1 } },      -- Händler: Blau
     purchase = { { 0.078, 0.157, 0.227 }, { 0.53, 0.8, 1 } },
@@ -152,7 +152,7 @@ local function Boxed(f)
     f.boxBg:SetAllPoints()
     f.boxBg:SetColorTexture(0.1, 0.08, 0.055, 1)
     f.boxEdge = ns.Edges(f, 1, "BORDER")
-    f.boxEdge:SetColorTexture(0.227, 0.184, 0.094, 1)
+    f.boxEdge:SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
     return f
 end
 
@@ -171,8 +171,8 @@ local function SegButton(parent, label, onClick)
     b:SetScript("OnClick", onClick)
     function b:SetActive(on)
         if on then
-            self.bg:SetColorTexture(0.227, 0.173, 0.063, 1)
-            self.text:SetTextColor(0.94, 0.75, 0.29)
+            self.bg:SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
+            self.text:SetTextColor(SexyEditModeUI.ACCENT[1], SexyEditModeUI.ACCENT[2], SexyEditModeUI.ACCENT[3])
         else
             self.bg:SetColorTexture(0, 0, 0, 0)
             self.text:SetTextColor(DIM[1], DIM[2], DIM[3])
@@ -182,21 +182,52 @@ local function SegButton(parent, label, onClick)
     return b
 end
 
--- Umschaltgruppe: g.frame ist der Kasten (zum Verankern), g:Set(key) markiert den aktiven Knopf
+-- Umschaltgruppe: g.frame ist der Kasten (zum Verankern), g:Set(key) markiert den aktiven Knopf. Die Knöpfe sind je nach Theme Reiter des
+-- Themes oder die eigenen; bei einem Themewechsel baut sich die Gruppe neu auf (SEM.Style:OnRestyle).
 local function Group(parent, items, onPick)
     local g = { buttons = {} }
     g.frame = Boxed(CreateFrame("Frame", nil, parent))
-    local x = 3
-    for i, item in ipairs(items) do
-        local b = SegButton(g.frame, T[item.label], function() onPick(item.key) end)
-        b:SetPoint("LEFT", g.frame, "LEFT", x, 0)
-        x = x + b:GetWidth() + 2
-        b.key = item.key
-        g.buttons[i] = b
+    local SEM = LibStub("SexyEditMode-1.0", true)
+
+    local function Build()
+        for _, b in ipairs(g.buttons) do b:Hide() end
+        wipe(g.buttons)
+        local x = 3
+        local themed = false
+        for i, item in ipairs(items) do
+            local b = SEM and SEM.Style and SEM.Style:Tab(g.frame, T[item.label])   -- Reiter des Themes, sonst nil
+            if b then
+                themed = true
+                b:SetHeight(BOX_H - 6)
+                if b.FitWidth then b.FitWidth(14, 36) end
+                b:SetScript("OnClick", function() onPick(item.key) end)
+            else
+                b = SegButton(g.frame, T[item.label], function() onPick(item.key) end)
+            end
+            b:SetPoint("LEFT", g.frame, "LEFT", x, 0)
+            x = x + b:GetWidth() + 2
+            b.key = item.key
+            g.buttons[i] = b
+        end
+        -- der Kasten gehört nur zu den eigenen Knöpfen
+        g.frame.boxBg:SetShown(not themed)
+        if g.frame.boxEdge and g.frame.boxEdge.SetShown then g.frame.boxEdge:SetShown(not themed) end
+        g.frame:SetSize(x + 1, BOX_H)
     end
-    g.frame:SetSize(x + 1, BOX_H)
+
     function g:Set(key)
-        for _, b in ipairs(self.buttons) do b:SetActive(b.key == key) end
+        self.current = key
+        for _, b in ipairs(self.buttons) do
+            if b.Pick then b.Pick(b.key == key) else b:SetActive(b.key == key) end
+        end
+    end
+
+    Build()
+    if SEM and SEM.Style then
+        SEM.Style:OnRestyle(function()
+            Build()
+            if g.current ~= nil then g:Set(g.current) end
+        end)
     end
     return g
 end
@@ -444,6 +475,7 @@ local function Create()
     local f = ns.FramedPanel(UIParent, T["Ledger"])
     f:SetSize(W, H)
     f:SetFrameStrata("DIALOG")
+    f:SetToplevel(true)   -- ein Klick holt das Fenster samt Inhalt nach vorn (sonst mischen sich überlappende Fenster)
     f:SetClampedToScreen(true)
     f:SetMovable(true)
     f:EnableMouse(true)
@@ -467,6 +499,7 @@ local function Create()
     close:SetPoint("TOPRIGHT", 2, 2)
     close:SetFrameLevel(f:GetFrameLevel() + 10)
     close:SetScript("OnClick", function() f:Hide() end)
+    do local SEM = LibStub("SexyEditMode-1.0", true); if SEM and SEM.Style then SEM.Style:Close(close, function() f:Hide() end) end end   -- Daylight UI übernehmen
     _G.SexyLootLedger = f
     tinsert(UISpecialFrames, "SexyLootLedger")
     f:SetScript("OnHide", function() if f.charMenu then f.charMenu:Hide() end end)
@@ -498,6 +531,7 @@ local function Create()
     cb.arrow:SetPoint("RIGHT", -8, 0)
     cb.arrow:SetTextColor(GOLD[1], GOLD[2], GOLD[3])
     cb.arrow:SetText("v")
+    do local SEM = LibStub("SexyEditMode-1.0", true); if SEM and SEM.Style then SEM.Style:Select(cb) end end   -- Daylight UI übernehmen
     cb:SetScript("OnClick", function(self) OpenCharSelect(self) end)
     f.charButton = cb
 
@@ -597,7 +631,7 @@ local function Create()
     head.line:SetPoint("BOTTOMLEFT")
     head.line:SetPoint("BOTTOMRIGHT")
     head.line:SetHeight(1)
-    head.line:SetColorTexture(0.42, 0.34, 0.15, 1)
+    head.line:SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
     local function HeadText(text, point, x, justify)
         local fs = Text(head, "SexyLootDim")
         fs:SetPoint(point, head, point, x, 0)
@@ -625,7 +659,7 @@ local function Create()
     bar.track:SetAllPoints()
     bar.track:SetColorTexture(0.1, 0.08, 0.055, 1)
     bar.thumb = bar:CreateTexture(nil, "OVERLAY")
-    bar.thumb:SetColorTexture(0.42, 0.34, 0.15, 1)
+    bar.thumb:SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
     bar.thumb:SetSize(BAR_W, 40)
     bar:SetThumbTexture(bar.thumb)
     bar:SetMinMaxValues(0, 0)
@@ -652,6 +686,9 @@ local function Create()
         r:SetHeight(ROW_H)
         r:SetPoint("TOPLEFT", 0, -rowsTop - (i - 1) * ROW_H)
         r:SetPoint("RIGHT", list, "RIGHT", -(BAR_W + 4), 0)
+        -- Buchungen abwechselnd getönt (wie die Quest-Liste im Quest-Ledger von SexyQuestHelper)
+        r.zebra = r:CreateTexture(nil, "BACKGROUND")
+        r.zebra:SetAllPoints()
         r.line = r:CreateTexture(nil, "BACKGROUND")
         r.line:SetPoint("BOTTOMLEFT")
         r.line:SetPoint("BOTTOMRIGHT")
@@ -687,7 +724,7 @@ local function Create()
         f.rows[i] = r
     end
     f.footer = Text(list, "SexyLootDim")
-    f.footer:SetPoint("TOPLEFT", list, "TOPLEFT", 0, -(rowsTop + ROWS * ROW_H + 6))
+    f.footer:SetPoint("BOTTOMLEFT", list, "BOTTOMLEFT", 0, 0)   -- ganz unten im Fenster
 
     -- Kategorien: je Kategorie eine Zeile (Etikett, Anzahl und Durchschnitt | Tagesverlauf | Anteil | Netto, Einnahmen und Ausgaben)
     local stats = CreateFrame("Frame", nil, f)
@@ -702,7 +739,7 @@ local function Create()
     sh.line:SetPoint("BOTTOMLEFT")
     sh.line:SetPoint("BOTTOMRIGHT")
     sh.line:SetHeight(1)
-    sh.line:SetColorTexture(0.42, 0.34, 0.15, 1)
+    sh.line:SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1)
     for _, h in ipairs({ { "Kategorie", "LEFT", 4 }, { "Verlauf", "LEFT", SPARK_X }, { "Anteil", "LEFT", SHARE_X }, { "Netto", "RIGHT", -4 } }) do
         local fs = Text(sh, "SexyLootDim")
         fs:SetPoint(h[2], sh, h[2], h[3], 0)
@@ -752,7 +789,7 @@ local function Create()
         f.statRows[i] = r
     end
     f.statFoot = Text(stats, "SexyLootDim")
-    f.statFoot:SetPoint("TOPLEFT", stats, "TOPLEFT", 0, -(HEAD_ROW_H + #GROUPS * statH + 6))
+    f.statFoot:SetPoint("BOTTOMLEFT", stats, "BOTTOMLEFT", 0, 0)
 
 end
 
@@ -965,7 +1002,8 @@ local function FillEntries(p, guid)
         if isHead then
             r.day:SetText(e.heading)
             MoneyBadge(r.dayNet, e.net)
-            r.line:SetColorTexture(0.42, 0.34, 0.15, 0.7)
+            r.zebra:Hide()
+            r.line:SetColorTexture(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 0.7)
             r:Show()
         elseif e then
             r.time:SetText(date("%H:%M", e.t))
@@ -983,6 +1021,8 @@ local function FillEntries(p, guid)
                 r.char:SetText("")
             end
             MoneyBadge(r.amount, e.a)
+            r.zebra:SetColorTexture(SexyEditModeUI.ROWBG[1], SexyEditModeUI.ROWBG[2], SexyEditModeUI.ROWBG[3], (i % 2 == 0) and 0.45 or 0.8)
+            r.zebra:Show()
             r.line:SetColorTexture(0.14, 0.12, 0.08, 1)
             r:Show()
         else
