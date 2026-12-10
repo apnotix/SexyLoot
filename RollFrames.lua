@@ -783,7 +783,7 @@ local function Fill(r, link, tex, name, count, quality, bop, duration)
     r.link = link
     r.icon:SetTexture(tex)
     local cr, cg, cb = ns.QualityColor(quality)
-    r.qual:SetColorTexture(cr, cg, cb, 1)
+    r.qual:SetColorTexture(ns.IconBorderColor())
     r.name:SetText(((count or 1) > 1 and (count .. "x ") or "") .. (name or "?"))
     r.name:SetTextColor(cr, cg, cb)
     r.bop = bop and true or false

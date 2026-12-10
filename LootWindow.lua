@@ -91,17 +91,18 @@ function LW:Draw()
             row:ClearAllPoints()
             row:SetPoint("TOPLEFT", panel, "TOPLEFT", ns.INSET, -(HEAD() + (i - 1) * (h + 4 + gap)))
 
-            row.qual:SetSize(h + 2, h + 2)
+            local ih = math.max(12, h - 8)   -- Symbol kleiner als die Zeile, mittig; der Rahmen liegt 1 px außen
+            row.qual:SetSize(ih + 2, ih + 2)
             row.qual:ClearAllPoints()
             row.qual:SetPoint("LEFT", row, "LEFT", 8, 0)
-            row.icon:SetSize(h, h)
+            row.icon:SetSize(ih, ih)
             row.icon:ClearAllPoints()
             row.icon:SetPoint("CENTER", row.qual, "CENTER")
             row.icon:SetTexture(d.icon)
             local r, g, b = 0.3, 0.26, 0.2
-            if d.item then r, g, b = ns.QualityColor(d.quality) end
-            if d.locked then r, g, b = 0.8, 0.2, 0.2 end
-            row.qual:SetColorTexture(r, g, b, 1)
+            local br, bg, bb, ba = ns.IconBorderColor()
+            if d.locked then br, bg, bb, ba = 0.8, 0.2, 0.2, 1 end
+            row.qual:SetColorTexture(br, bg, bb, ba)
 
             row.count:ClearAllPoints()
             row.count:SetPoint("BOTTOMRIGHT", row.icon, "BOTTOMRIGHT", -1, 1)

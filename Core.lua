@@ -98,13 +98,25 @@ function ns.MigrateOldOptions()
 end
 
 -- Ebene (Strata) der Fenster: Fenster, die aufgehen und beachtet werden sollen, liegen über Gruppen- und Aktionsleisten anderer Addons (Daylight UI),
--- sonst verschwindet z. B. das Beutefenster hinter den Gruppenrahmen. Die Dauer-Anzeigen (Feed, Meine Beute, Geld, Entzauber-Knopf) liegen auf HIGH, über den Einheiten- und Aktionsleisten (MEDIUM).
-local STRATA = { loot = "DIALOG", roll = "DIALOG", winner = "DIALOG", freeroll = "DIALOG", toast = "HIGH", bags = "HIGH", feed = "HIGH", mine = "HIGH", wallet = "HIGH", deButton = "HIGH" }
+-- sonst verschwindet z. B. das Beutefenster hinter den Gruppenrahmen. Die Dauer-Anzeigen (Feed, Meine Beute, Geld, Entzauber-Knopf, Loot-Einblendung, Taschen-Hinweis) liegen wie Daylight UI auf MEDIUM, aber mit hohem Frame-Level darüber.
+local STRATA = { loot = "DIALOG", roll = "DIALOG", winner = "DIALOG", freeroll = "DIALOG", toast = "MEDIUM", bags = "MEDIUM", feed = "MEDIUM", mine = "MEDIUM", wallet = "MEDIUM", deButton = "MEDIUM" }
+
+-- Rahmen um Gegenstandssymbole (Beutefenster, Loot-Einblendung, Würfelfenster): der dünne goldene Icon-Rahmen des Themes. Mit dem gemeinsamen Stil gilt dessen
+-- Icon-Rahmen (Farbe; Stärke 0 = keiner), sonst der Goldrand der Fenster. Die Qualität zeigt die Farbe des Namens.
+function ns.IconBorderColor()
+    local ic = ns.shared and ns.shared.icon
+    if ic then return ic.r or 1, ic.g or 1, ic.b or 1, (ic.size or 1) > 0 and (ic.a or 1) or 0 end
+    local e = SexyEditModeUI.EDGE
+    return e[1], e[2], e[3], 1
+end
 
 function ns.CreateFrames()
     for key, size in pairs(SIZES) do
         local f = CreateFrame("Frame", "SexyLoot" .. key .. "Anchor", UIParent)
-        if STRATA[key] then f:SetFrameStrata(STRATA[key]) end
+        if STRATA[key] then
+            f:SetFrameStrata(STRATA[key])
+            if STRATA[key] == "MEDIUM" then f:SetFrameLevel(100) end   -- wie Daylight UI auf MEDIUM, aber mit hohem Frame-Level darüber
+        end
         f:SetSize(size[1], size[2])
         f:SetPoint("BOTTOMLEFT", UIParent, "BOTTOMLEFT", START[key][1], START[key][2])
         f:SetClampedToScreen(true)
