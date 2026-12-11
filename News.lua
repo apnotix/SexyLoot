@@ -5,6 +5,12 @@ if not (SEM and SEM.RegisterNews) then return end
 
 SEM:RegisterNews("SexyLoot", {
 	color = { 0.79, 0.64, 0.35 },
+	{ v = "0.1.37",
+		{ "Goldener Icon-Rahmen", "Gegenstandssymbole im Beutefenster, in der Loot-Einblendung und im Würfelfenster haben den dünnen goldenen Icon-Rahmen deines Themes; die Qualität zeigt die Namensfarbe. Im Beutefenster und in der Einblendung sind die Symbole etwas kleiner und mittig.",
+		  "Golden icon border", "Item icons in the loot window, the loot popup and the roll window have the thin golden icon border of your theme; the quality shows in the name color. In the loot window and the popup the icons are a bit smaller and centered." },
+		{ "Nicht mehr verdeckt", "Die Fenster liegen wie bei Daylight UI auf MEDIUM mit hohem Frame-Level, Beutefenster, Würfelfenster, Gewinner-Anzeige und Freie Würfe auf DIALOG. Damit liegen sie nicht mehr hinter den Gruppenrahmen.",
+		  "No longer covered", "The windows lie on MEDIUM like Daylight UI with a high frame level, the loot window, roll window, winner display and free rolls on DIALOG, so they are no longer behind the group frames." },
+	},
 	{ v = "0.1.35",
 		{ "Ersteinrichtung", "Beim ersten Start öffnet sich ein Fenster mit einer Kachel je Fenster samt Vorschau (ein/aus), dazu Preisquelle, Schwelle des Taschen-Hinweises und ein paar Schalter. Mit /sem setup SexyLoot öffnest du es wieder.",
 		  "First-time setup", "At the first start a window opens with a tile per window and its preview (on/off), plus the price source, the bag warning threshold and a few switches. /sem setup SexyLoot opens it again." },
