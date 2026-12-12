@@ -26,6 +26,7 @@ local function Coins(copper)
 end
 
 function Toast:Add(link, count)
+    if not ns.On("toast") then return end
     if not link then return end
     count = count or 1
     local id = ns.ItemID(link)
@@ -49,6 +50,7 @@ end
 
 -- Gelootetes Geld: eine Zeile, gleiche Beträge innerhalb der Anzeigedauer werden addiert
 function Toast:AddMoney(copper)
+    if not ns.On("toast") then return end
     if not copper or copper <= 0 then return end
     local hold = ns.cfg.toast.hold
     local e

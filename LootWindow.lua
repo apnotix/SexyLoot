@@ -100,6 +100,7 @@ function LW:Draw()
             row.icon:SetPoint("CENTER", row.qual, "CENTER")
             row.icon:SetTexture(d.icon)
             local r, g, b = 0.3, 0.26, 0.2
+            if d.item then r, g, b = ns.QualityColor(d.quality) end   -- Name in der Qualitätsfarbe (der Rahmen des Symbols ist golden)
             local br, bg, bb, ba = ns.IconBorderColor()
             if d.locked then br, bg, bb, ba = 0.8, 0.2, 0.2, 1 end
             row.qual:SetColorTexture(br, bg, bb, ba)
@@ -206,7 +207,7 @@ function LW:OnOpened(autoLoot)
             end
         end
     end
-    title:SetText(UnitExists("target") and UnitName("target") or (LOOT or "Loot"))
+    title:SetText(T["Beute"])   -- fester Titel (der Name des Ziels war meist abgeschnitten und wirkte wie ein Itemname)
     self:Draw()
 
     -- Blizzards LootFrame hat bei Auto-Loot alles selbst genommen. Das machen
@@ -399,8 +400,8 @@ ns.Apply.loot = function()
 end
 
 function LW:Init()
-    -- Blizzards Beutefenster abschalten
-    if LootFrame then LootFrame:UnregisterAllEvents() end
+    -- Blizzards Beutefenster abschalten (nur, wenn unser Beutefenster eingeschaltet ist; sonst bleibt es unberührt)
+    if LootFrame and ns.On("loot") then LootFrame:UnregisterAllEvents() end
 
     panel = ns.FramedPanel(ns.frames.loot, LOOT or "Loot")
     ns.Panels = ns.Panels or {}
@@ -511,6 +512,7 @@ function LW:Init()
     ev:RegisterEvent("LOOT_SLOT_CHANGED")
     ev:RegisterEvent("LOOT_BIND_CONFIRM")
     ev:SetScript("OnEvent", function(_, event, a)
+        if not ns.On("loot") then return end   -- ausgeschaltet: Blizzards Beutefenster arbeitet allein
         if event == "LOOT_OPENED" then
             lootOpen = true
             LW:OnOpened(a)

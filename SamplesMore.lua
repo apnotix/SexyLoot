@@ -501,6 +501,9 @@ function S.mine(host, c)
             row.icon:SetSize(16, 16)
             row.icon:SetPoint("LEFT", 0, 0)
             row.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+            row.qual = row:CreateTexture(nil, "BORDER")   -- dünner Rahmen um das Symbol wie im echten Fenster
+            row.qual:SetPoint("TOPLEFT", row.icon, "TOPLEFT", -1, 1)
+            row.qual:SetPoint("BOTTOMRIGHT", row.icon, "BOTTOMRIGHT", 1, -1)
             row.quest = row:CreateTexture(nil, "OVERLAY")
             row.quest:SetTexture("Interface/GossipFrame/AvailableQuestIcon")
             row.quest:SetSize(14, 14)
@@ -523,6 +526,8 @@ function S.mine(host, c)
             row:SetHeight(rh)
             row.icon:SetSize(rh - 4, rh - 4)
             row.icon:SetShown(cfg.showIcons ~= false)
+            row.qual:SetColorTexture(ns.IconBorderColor())
+            row.qual:SetShown(cfg.showIcons ~= false)
             row.name:ClearAllPoints()
             if cfg.showIcons ~= false then row.name:SetPoint("LEFT", row.icon, "RIGHT", 5, 0) else row.name:SetPoint("LEFT", row, "LEFT", 0, 0) end
             local showCount = cfg.showCount ~= false

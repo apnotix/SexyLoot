@@ -2,6 +2,12 @@
 
 ## 0.1.35
 
+- First-time setup: taking a window's tick out turns the window off completely (before: only hidden); a hidden window from an earlier setup still counts as off
+- Every window can be turned off now (the On/Off switch at the top right next to the title in the settings window; roll, loot, winner, free rolls, group feed, recently looted, loot popup, money and the disenchant button). Off: nothing is shown or recorded, and Blizzard's own window is left alone: the roll window and loot window only replace Blizzard's frames when they are on (the change applies after /reload). The bags warning keeps its own switch
+- Recently looted: the item icons have the thin icon border of the theme as well
+- Fix: the icon border of the roll window (group loot) is visible again; it lay in the same layer as the card background and was covered by it
+- The title of the loot window is a fixed "Loot" (before: the name of your target, mostly cut off and easy to take for an item name)
+- Fix: the item name in the loot window has the quality color again (green, blue, purple ...); with the golden icon border it had become a dark brown for every item
 - Item icons in the loot window, the loot popup and the roll window have the thin golden icon border of the theme (with the shared style its icon border) instead of the quality color; the quality shows in the name color. In the loot window and the loot popup the icon is a bit smaller and vertically centered. The preview of the loot window is titled "Loot window" instead of "Test loot".
 - The loot window, roll window, winner display and free rolls lie on the frame strata DIALOG, so they are no longer hidden behind the group frames of other addons (Daylight UI). The always-on displays and the loot popup and bag warning lie on MEDIUM like Daylight UI, with frame level 100 above its unit and action bars.
 - First-time setup: the small switches (grey items, money, fast looting, winner sound, animations) refresh their window at once, like the regular settings.

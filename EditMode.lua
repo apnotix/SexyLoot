@@ -248,6 +248,16 @@ local function Setup(key, title, settings)
         groupName = GROUP[key] and T[GROUP[key][2]],
         category = CATEGORY[key] and T[CATEGORY[key]],
         description = DESCRIPTION[key] and T[DESCRIPTION[key]],   -- erscheint im gemeinsamen Einstellungsfenster (/sem), falls das Addon SexyEditMode installiert ist
+        -- Ein/Aus-Schalter oben rechts neben dem Titel im Einstellungsfenster (Fenster ganz abschalten)
+        power = key ~= "bags" and {
+            get = function() return ns.cfg[key].enabled ~= false end,
+            set = function(v)
+                ns.cfg[key].enabled = v and true or false
+                ns.Refresh(key)
+                if key == "roll" or key == "loot" then print("|cffe8c26aSexyLoot|r: " .. T["Gilt nach /reload: Blizzards Fenster wird erst dann ersetzt bzw. freigegeben."]) end
+            end,
+            tip = (key == "roll" or key == "loot") and T["Aus: das Fenster ist ganz abgeschaltet und Blizzards eigenes bleibt. Gilt nach /reload."] or T["Aus: das Fenster zeigt und zeichnet nichts auf."],
+        } or nil,
         db = SexyLootDB.frames[key],
         settings = settings,
         sample = ns.Samples and ns.Samples[key],   -- eigenes Fenster mit eigener Logik für die Vorschau (Samples.lua, SamplesMore.lua)
@@ -494,19 +504,23 @@ function ns.SetupEditMode()
     })
 
     -- Ersteinrichtung (SexyEditMode: Setup.lua): welche Fenster gewünscht sind; /sem setup SexyLoot öffnet sie wieder.
-    -- "Aus" heißt Ausblenden (Sichtbarkeit des Fensters in SexyLootDB.frames[key].hidden), Position und Einstellungen bleiben.
+    -- "Aus" schaltet das Fenster ganz ab (ns.cfg[key].enabled): nichts wird angezeigt oder aufgezeichnet, Blizzards eigenes Fenster bleibt unberührt
+    -- (Würfel- und Beutefenster: nach /reload). Position und Einstellungen bleiben. Ein früher gesetztes "Ausblenden" zählt noch als aus.
     if SEM.RegisterSetup then
         local function Window(key, name, hint)
             return {
                 name = name, hint = hint, sample = ns.Samples and ns.Samples[key],
                 get = function()
                     local f = SexyLootDB.frames and SexyLootDB.frames[key]
-                    return not (f and f.hidden)
+                    return ns.cfg[key].enabled ~= false and not (f and f.hidden)
                 end,
                 set = function(v)
                     SexyLootDB.frames = SexyLootDB.frames or {}
                     SexyLootDB.frames[key] = SexyLootDB.frames[key] or {}
-                    SexyLootDB.frames[key].hidden = (not v) and true or nil
+                    if v then SexyLootDB.frames[key].hidden = nil end
+                    ns.cfg[key].enabled = v and true or false
+                    ns.Refresh(key)
+                    if key == "roll" or key == "loot" then ns.reloadHint = true end
                 end,
             }
         end
@@ -570,6 +584,13 @@ function ns.SetupEditMode()
                 },
                 get = function() return ns.cfg.bags.threshold end,
                 set = function(v) ns.cfg.bags.threshold = v; ns.Refresh("bags") end } },   -- Kachel-Ansicht: je Fenster eine Kachel mit seiner Vorschau darin
+            onDone = function()
+                -- Würfel- und Beutefenster ersetzen Blizzards Fenster beim Laden: eine Änderung gilt erst nach /reload
+                if ns.reloadHint then
+                    ns.reloadHint = nil
+                    print("|cffe8c26aSexyLoot|r: " .. T["Gilt nach /reload: Blizzards Fenster wird erst dann ersetzt bzw. freigegeben."])
+                end
+            end,
             title = T["Willkommen bei SexyLoot"],
             intro = T["Wähle, welche Fenster angezeigt werden sollen. Jede Kachel zeigt, wie das Fenster aussieht. Alles lässt sich später im Einstellungsfenster (/sem) ändern."],
             toggles = {

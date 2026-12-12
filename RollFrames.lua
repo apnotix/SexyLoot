@@ -190,7 +190,7 @@ local function NewRow()
     r:SetWidth(WIDTH - 16)
     r:SetHeight(70 + BTN_OFF)
 
-    r.qual = r:CreateTexture(nil, "BACKGROUND")
+    r.qual = r:CreateTexture(nil, "BORDER")   -- über der Kartenfläche (BACKGROUND), sonst deckt sie den Rahmen zu
     r.qual:SetSize(40, 40)
     r.qual:SetPoint("TOPLEFT", 4, -4)
     r.icon = r:CreateTexture(nil, "ARTWORK")
@@ -1173,7 +1173,7 @@ function RF:ImportHistory(r)
 end
 
 function RF:Restore()
-    if not GetLootRollTimeLeft or not IsInGroup() then return end
+    if not ns.On("roll") or not GetLootRollTimeLeft or not IsInGroup() then return end
     -- Wie XLoot: die Roll-IDs durchprobieren, aktive haben eine Restzeit > 0
     for rollID = 1, 300 do
         local left = GetLootRollTimeLeft(rollID) or 0
@@ -1191,7 +1191,8 @@ function RF:Init()
     win = ns.FramedPanel(ns.frames.roll, T["Gruppenwurf"])
     win:Hide()
 
-    -- Blizzards Gruppenwurf-Fenster abschalten
+    -- Blizzards Gruppenwurf-Fenster abschalten (nur, wenn unser Würfelfenster eingeschaltet ist; sonst bleibt Blizzards Fenster unberührt)
+    if ns.On("roll") then
     UIParent:UnregisterEvent("START_LOOT_ROLL")
     UIParent:UnregisterEvent("CANCEL_LOOT_ROLL")
     -- Der Container wird von Blizzard beim ersten Gruppenwurf eingeblendet und fängt in der
@@ -1216,6 +1217,7 @@ function RF:Init()
             f:Hide()
         end
     end
+    end   -- if ns.On("roll")
 
     local ev = CreateFrame("Frame")
     ev:RegisterEvent("START_LOOT_ROLL")
@@ -1236,10 +1238,10 @@ function RF:Init()
             -- zweiter Versuch, falls das Item beim ersten noch nicht geladen war
             C_Timer.After(1, function() RF:Restore() end)
             C_Timer.After(4, function() RF:Restore() end)
-        elseif event == "START_LOOT_ROLL" then RF:Start(a, b)
-        elseif event == "CANCEL_LOOT_ROLL" then RF:OnCancel(a)
-        elseif event == "LOOT_HISTORY_UPDATE_DROP" then RF:OnHistory(a, b)
-        elseif event == "CANCEL_ALL_LOOT_ROLLS" then
+        elseif event == "START_LOOT_ROLL" then if ns.On("roll") then RF:Start(a, b) end
+        elseif event == "CANCEL_LOOT_ROLL" then if ns.On("roll") then RF:OnCancel(a) end
+        elseif event == "LOOT_HISTORY_UPDATE_DROP" then if ns.On("roll") then RF:OnHistory(a, b) end
+        elseif event == "CANCEL_ALL_LOOT_ROLLS" then if not ns.On("roll") then return end
             for i = #active, 1, -1 do
                 if active[i].rollID and not active[i].fake and not active[i].done then RF:Remove(active[i]) end
             end

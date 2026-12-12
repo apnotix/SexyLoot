@@ -18,6 +18,7 @@ local log = {}   -- alles, was in dieser Sitzung gelootet wurde: { link, count }
 local sessionStart = GetTime()   -- Beginn der Sitzung: Login oder letztes Leeren der Liste
 
 function MyLoot:Add(link, count)
+    if not ns.On("mine") then return end
     count = count or 1
     log[#log + 1] = { link = link, count = count }
     local id = ns.ItemID(link)
@@ -139,6 +140,10 @@ local function MakeRow(i)
     b.icon:SetSize(16, 16)
     b.icon:SetPoint("LEFT", 0, 0)
     b.icon:SetTexCoord(0.07, 0.93, 0.07, 0.93)
+    -- dünner Rahmen um das Symbol (Icon-Rahmen des Themes, 1 px außen)
+    b.qual = b:CreateTexture(nil, "BORDER")
+    b.qual:SetPoint("TOPLEFT", b.icon, "TOPLEFT", -1, 1)
+    b.qual:SetPoint("BOTTOMRIGHT", b.icon, "BOTTOMRIGHT", 1, -1)
     -- Questitem: gelbes Ausrufezeichen an der Ecke des Symbols
     b.quest = b:CreateTexture(nil, "OVERLAY")
     b.quest:SetTexture("Interface/GossipFrame/AvailableQuestIcon")
@@ -249,6 +254,8 @@ function MyLoot:Refresh()
             row:SetHeight(rh)
             row.icon:SetSize(rh - 4, rh - 4)
             row.icon:SetShown(cfg.showIcons ~= false)
+            row.qual:SetColorTexture(ns.IconBorderColor())
+            row.qual:SetShown(cfg.showIcons ~= false)
             row.name:ClearAllPoints()
             if cfg.showIcons ~= false then row.name:SetPoint("LEFT", row.icon, "RIGHT", 5, 0) else row.name:SetPoint("LEFT", row, "LEFT", 0, 0) end
             local showCount = cfg.showCount ~= false

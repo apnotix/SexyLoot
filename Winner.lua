@@ -221,6 +221,7 @@ end
 -- sticky: bleibt stehen (Edit-Mode-Vorschau), sonst nach cfg.hold Sekunden weg
 -- isMe: true/false, wenn eindeutig bekannt (Ich-Form im Chat, isSelf); nil: über den Namen (ns.IsMe, nicht bei geteiltem Vornamen)
 function W:Display(player, link, pick, roll, sticky, isMe)
+    if not ns.On("winner") then return end
     if not link then return end
     local cfg = ns.cfg.winner
     -- Mehr als erlaubt: die älteste Karte weicht sofort

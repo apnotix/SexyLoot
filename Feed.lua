@@ -85,10 +85,12 @@ function Feed:NoteWin(player, itemID)
 end
 
 function Feed:AddWin(player, link)
+    if not ns.On("feed") then return end
     Add(T("%s gewinnt %s", ns.ColorName(player), link), link)
 end
 
 function Feed:AddRoll(r)
+    if not ns.On("feed") then return end
     local roll = { roster = { unpack(r.roster) }, picks = {}, rolls = {}, winner = r.winner }
     for k, v in pairs(r.picks) do roll.picks[k] = v end
     for k, v in pairs(r.rolls) do roll.rolls[k] = v end
@@ -104,6 +106,7 @@ function Feed:AddRoll(r)
 end
 
 function Feed:OnChat(msg)
+    if not ns.On("feed") then return end
     -- Im Kampf kann die Chatzeile ein geheimer Wert sein: er lässt sich weder durchsuchen noch vergleichen
     if type(msg) ~= "string" or (issecretvalue and issecretvalue(msg)) then return end
     local t = ns.ParseLoot(msg)

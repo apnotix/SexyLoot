@@ -138,6 +138,7 @@ Open **Edit Mode**, click a SexyLoot window and adjust it. The dialog has collap
 | 📍 Position | Drag freely, clamped to the screen edge |
 | 🔍 Scale | 50 to 200 % |
 | 👁️ Hide | Window permanently off |
+| ⏻ On/Off switch (top right in the settings window) | Switch it off completely: nothing is shown or recorded, and Blizzard's own window is left alone (the roll and loot window only replace Blizzard's windows while on; applies after `/reload`) |
 | ⚔️ Hide in combat | Only visible outside of combat |
 | 🖱️ Hide until mouseover | Appears when you move the mouse over it |
 | 🧭 Coordinates | Screen position by number entry |

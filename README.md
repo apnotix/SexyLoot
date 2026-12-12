@@ -138,6 +138,7 @@ SexyLoot merkt sich, wofür Gold kam und ging: Beute (auch der Gruppenanteil), Q
 | 📍 Position | Frei ziehen, am Bildschirmrand geklemmt |
 | 🔍 Skalierung | 50 bis 200 % |
 | 👁️ Ausblenden | Fenster dauerhaft aus |
+| ⏻ Ein/Aus-Schalter (oben rechts im Einstellungsfenster) | Ganz abschalten: nichts wird angezeigt oder aufgezeichnet, und Blizzards eigenes Fenster bleibt unberührt (Würfel- und Beutefenster ersetzen Blizzards Fenster nur, wenn sie an sind; gilt nach `/reload`) |
 | ⚔️ Im Kampf ausblenden | Nur außerhalb des Kampfs sichtbar |
 | 🖱️ Nur bei Mouseover | Erscheint erst, wenn du mit der Maus darüberfährst |
 | 🧭 Koordinaten | Bildschirmposition per Zahleneingabe |

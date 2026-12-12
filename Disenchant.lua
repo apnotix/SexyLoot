@@ -858,6 +858,7 @@ function DE:ClearHotkey()
 end
 
 function DE:Open()
+    if not ns.On("deButton") then return end
     if InCombatLockdown() then
         print("|cffe8c26aSexyLoot|r: " .. T["Im Kampf nicht möglich."])
         return

@@ -209,6 +209,7 @@ function FR:Refresh()
 end
 
 function FR:OnSystem(msg)
+    if not ns.On("freeroll") then return end
     -- Im Kampf kann die Chatzeile ein geheimer Wert sein: er lässt sich weder durchsuchen noch vergleichen
     if type(msg) ~= "string" or (issecretvalue and issecretvalue(msg)) then return end
     local caps = { msg:match(PAT) }

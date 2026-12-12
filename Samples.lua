@@ -40,7 +40,7 @@ function ns.Samples.roll(host, c)
         card.fill:SetColorTexture(CARD[1], CARD[2], CARD[3], 1)
         c.card = card
 
-        card.qual = card:CreateTexture(nil, "BACKGROUND")
+        card.qual = card:CreateTexture(nil, "BORDER")
         card.qual:SetSize(40, 40)
         card.qual:SetPoint("TOPLEFT", 4, -4)
         card.qual:SetColorTexture(ns.IconBorderColor())

@@ -8,21 +8,21 @@ local ADDON, ns = ...
 local PANEL_BG = { 0.08, 0.065, 0.05, 1 }
 local GOLD = { 0.42, 0.34, 0.15, 1 }
 ns.defaults = {
-    roll = { cardOpacity = 1, nameSize = 0, showArmor = true, showBound = true, showQuest = true, showBar = true, showTimer = true, btnLabels = true, showCheck = true, zebra = true, lineGap = 0, animate = true, hideRolls = false, growUp = false, gap = 10, size = 14, hold = 12, maxHeight = 440,
+    roll = { enabled = true, cardOpacity = 1, nameSize = 0, showArmor = true, showBound = true, showQuest = true, showBar = true, showTimer = true, btnLabels = true, showCheck = true, zebra = true, lineGap = 0, animate = true, hideRolls = false, growUp = false, gap = 10, size = 14, hold = 12, maxHeight = 440,
         bg = PANEL_BG, border = GOLD },
-    freeroll = { single = false, size = 14, hold = 30, rows = 10, chanNum = 1, showRank = true, showButton = true, showBar = true, width = 260, lineGap = 0, showCheck = true, zebra = true,
+    freeroll = { enabled = true, single = false, size = 14, hold = 30, rows = 10, chanNum = 1, showRank = true, showButton = true, showBar = true, width = 260, lineGap = 0, showCheck = true, zebra = true,
         bg = PANEL_BG, border = GOLD },
-    winner = { size = 28, hold = 6, max = 3, glow = true, showPills = true, iconSize = 0, itemSize = 0, whoSize = 0, width = 480, cardGap = 28, slimWidth = 75, sound = false, soundKey = "kit:UI_EPICLOOT_TOAST", soundChannel = "Master",
+    winner = { enabled = true, size = 28, hold = 6, max = 3, glow = true, showPills = true, iconSize = 0, itemSize = 0, whoSize = 0, width = 480, cardGap = 28, slimWidth = 75, sound = false, soundKey = "kit:UI_EPICLOOT_TOAST", soundChannel = "Master",
         bg = PANEL_BG, border = GOLD },
-    loot = { auto = false, noAutoMoney = false, fastLoot = false, thr = 2, icon = 34, showPills = true, showAll = true, width = 250, nameSize = 0, rowGap = 0,
+    loot = { enabled = true, auto = false, noAutoMoney = false, fastLoot = false, thr = 2, icon = 34, showPills = true, showAll = true, width = 250, nameSize = 0, rowGap = 0,
         bg = PANEL_BG, border = GOLD },
-    feed = { hideStamp = false, sortPlayers = false, noFade = false, fade = 20, width = 340, height = 160, size = 15, lineGap = 0, outline = false, stampColor = { 0.53, 0.53, 0.53 },
+    feed = { enabled = true, hideStamp = false, sortPlayers = false, noFade = false, fade = 20, width = 340, height = 160, size = 15, lineGap = 0, outline = false, stampColor = { 0.53, 0.53, 0.53 },
         bg = { 0.08, 0.065, 0.05, 1 }, border = GOLD },
-    mine = { growDown = false, hideTime = false, hideValue = false, hideItemValue = false, noStack = false, rows = 7, showIcons = true, rowH = 20, width = 280, nameSize = 0, showCount = true,
+    mine = { enabled = true, growDown = false, hideTime = false, hideValue = false, hideItemValue = false, noStack = false, rows = 7, showIcons = true, rowH = 20, width = 280, nameSize = 0, showCount = true,
         bg = PANEL_BG, border = GOLD },
-    toast = { hideValue = false, hold = 6, rows = 6, splitMoney = false, rowH = 40, width = 300, showStripe = true, iconSize = 0, nameSize = 0, gap = 2, showCount = true },
-    wallet = { showSell = true, width = 200, fontSize = 0, showLabels = true, ledger = true, bg = PANEL_BG, border = GOLD },
-    deButton = { showCount = true, onlyWithItems = false, size = 40, bg = PANEL_BG, border = GOLD },
+    toast = { enabled = true, hideValue = false, hold = 6, rows = 6, splitMoney = false, rowH = 40, width = 300, showStripe = true, iconSize = 0, nameSize = 0, gap = 2, showCount = true },
+    wallet = { enabled = true, showSell = true, width = 200, fontSize = 0, showLabels = true, ledger = true, bg = PANEL_BG, border = GOLD },
+    deButton = { enabled = true, showCount = true, onlyWithItems = false, size = 40, bg = PANEL_BG, border = GOLD },
     disenchant = { rows = 10, minQuality = 2, maxQuality = 3, protectSets = true,
         bg = PANEL_BG, border = GOLD },
     bags = { width = 300, iconSize = 28, showIcon = true, showButton = true, disabled = false, threshold = 4, rows = 10, maxQuality = 2, showNoValue = false, onlyJunk = false, ignoreProf = true, noAutoOpen = false,
@@ -133,6 +133,19 @@ end
 -- Wendet ns.cfg[key] auf das Fenster an (Zoom, Zeilen, Symbolgröße ...)
 function ns.Refresh(key)
     if ns.Apply[key] and ns.cfg then ns.Apply[key](ns.cfg[key]) end
+    -- Ausgeschaltete Fenster sind ganz weg (der Anker samt allen Fenstern darin); SexyEditMode merkt sich den Wunsch des Addons
+    local f = ns.frames[key]
+    if f and ns.cfg and ns.cfg[key] and ns.cfg[key].enabled ~= nil then
+        local want = ns.cfg[key].enabled ~= false
+        if f.slOn == nil then f.slOn = true end
+        if f.slOn ~= want then f.slOn = want; f:SetShown(want) end   -- nur bei einer Änderung anfassen (Sichtbarkeit "Ausblenden" regelt SexyEditMode)
+    end
+end
+
+-- Ist das Fenster (und seine Funktion) eingeschaltet? Aus: es wird nichts angezeigt, aufgezeichnet oder von Blizzard versteckt
+function ns.On(key)
+    local c = ns.cfg and ns.cfg[key]
+    return not c or c.enabled ~= false
 end
 
 ns.Actions = {
