@@ -5,6 +5,12 @@ if not (SEM and SEM.RegisterNews) then return end
 
 SEM:RegisterNews("SexyLoot", {
 	color = { 0.79, 0.64, 0.35 },
+	{ v = "0.1.38",
+		{ "Fenster abschalten", "Jedes Fenster hat oben rechts neben dem Titel im Einstellungsfenster einen Ein/Aus-Schalter (auch im Setup: Haken raus). Aus: das Fenster zeigt und zeichnet nichts auf, und Blizzards eigenes Fenster bleibt unberührt. Würfel- und Beutefenster ersetzen Blizzards Fenster nur noch, wenn sie an sind; die Änderung gilt nach /reload.",
+		  "Turn windows off", "Every window has an On/Off switch at the top right next to the title in the settings window (also in the setup: take the tick out). Off: the window shows and records nothing, and Blizzard's own window is left alone. The roll and loot window only replace Blizzard's windows while on; the change applies after /reload." },
+		{ "Beutefenster", "Der Name eines Gegenstands hat wieder die Qualitätsfarbe, der Titel ist fest „Beute“. Den dünnen Icon-Rahmen haben jetzt auch das Würfelfenster und „Zuletzt gelootet“.",
+		  "Loot window", "The item name has the quality color again, the title is a fixed Loot. The thin icon border is now also on the roll window and Recently looted." },
+	},
 	{ v = "0.1.37",
 		{ "Goldener Icon-Rahmen", "Gegenstandssymbole im Beutefenster, in der Loot-Einblendung und im Würfelfenster haben den dünnen goldenen Icon-Rahmen deines Themes; die Qualität zeigt die Namensfarbe. Im Beutefenster und in der Einblendung sind die Symbole etwas kleiner und mittig.",
 		  "Golden icon border", "Item icons in the loot window, the loot popup and the roll window have the thin golden icon border of your theme; the quality shows in the name color. In the loot window and the popup the icons are a bit smaller and centered." },
