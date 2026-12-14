@@ -7,7 +7,7 @@ local T = ns.T
 
 ns.Samples = {}
 
-local CARD = { 0.145, 0.125, 0.10, 1 }
+local CARD = SexyEditModeUI.ROWBG   -- Kartenfarbe des Themes (die Tabelle wird beim Themewechsel an Ort und Stelle überschrieben)
 local WIDTH = 300
 local BTN_H, BTN_GAP = 22, 4
 local BTN_W = (WIDTH - 16 - 12 - 2 * BTN_GAP) / 3
@@ -86,7 +86,7 @@ function ns.Samples.roll(host, c)
             b:SetPoint("TOPLEFT", 6 + (i - 1) * (BTN_W + BTN_GAP), -62)
             b.bg = b:CreateTexture(nil, "BACKGROUND")
             b.bg:SetAllPoints()
-            b.bg:SetColorTexture(0.075, 0.062, 0.04, 1)
+            b.bg:SetColorTexture(SexyEditModeUI.BG[1], SexyEditModeUI.BG[2], SexyEditModeUI.BG[3], 1)
             b.rim = CreateFrame("Frame", nil, b, "BackdropTemplate")
             b.rim:SetAllPoints(b)
             b.rim:SetBackdrop({ edgeFile = "Interface/Tooltips/UI-Tooltip-Border", edgeSize = 10 })
@@ -100,6 +100,14 @@ function ns.Samples.roll(host, c)
             local x = math.floor((BTN_W - ((BTN_H - 4) + 4 + b.text:GetStringWidth())) / 2 + 0.5)
             b.icon:SetPoint("LEFT", b, "LEFT", math.max(2, x), (kind == "pass") and 0 or -2)
             b.text:SetPoint("LEFT", b.icon, "RIGHT", 4, 0)
+            if kind == "greed" then   -- Beispiel für die gewählte Antwort: Fläche in der Primärfarbe des Themes
+                local p, tc = ns.Primary()
+                b.prim = b:CreateTexture(nil, "BACKGROUND", nil, 2)
+                b.prim:SetAllPoints()
+                b.prim:SetColorTexture(p[1], p[2], p[3], 1)
+                b.text:SetTextColor(tc[1], tc[2], tc[3])
+                b.rim:SetBackdropBorderColor(0.91, 0.76, 0.42, 1)
+            end
             card.btn[i] = b
         end
 

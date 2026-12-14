@@ -2,6 +2,14 @@
 
 ## 0.1.35
 
+- Loot window: the hotkey is shown on the "Take all" button in the preview too, and the key from the game's key bindings (Options > Key Bindings > AddOns > SexyLoot) is shown on the button when no own hotkey is set.
+- The loot window preview uses the card colour of the theme (no more brown cards).
+- Loot window settings: everything about the "Take all" button (show, full width, width, height, font size, hotkey) is grouped under its own heading "Take all" button. The chosen answer in the roll window keeps its golden border; only its background is the primary colour. The previews follow the theme colours too (cards).
+- Loot window: the font size of the "Take all" button can be set ("Button font size", 0 = automatic); with an automatic button width it grows with the text.
+- Group roll window: the chosen answer (Need / Greed / Pass) has the primary colour of the theme as its background (Stars: blue, with the text colour of the theme's primary button) and a border in the same colour. The preview shows an example.
+- Themes: the window background and the title band follow the theme when you have not set your own colour (Stars: dark blue instead of brown); the roll buttons and the grey info line in the roll window use theme colours too. A background colour you set yourself stays.
+- Loot window: the "Take all" button can be made bigger: new settings "Button height" (18–48), "Button width" (0 = automatic, up to 300) and "Button across the full width" (stretches it across the whole footer). The footer grows with the height.
+- Loot window: the "Take all" hotkey is now a real key binding (like the quest hotkeys in SexyQuestHelper) instead of a keyboard listener. The client handles the key itself, so it is no longer also passed to the game (the space bar no longer jumps in combat). The binding is active while the loot window is open; if it opens in combat, the key works after the fight. The key is also in the game's key bindings (Options > Key Bindings > AddOns > SexyLoot, new `Bindings.xml`, not listed in the .toc): needs a full restart of the game.
 - First-time setup: taking a window's tick out turns the window off completely (before: only hidden); a hidden window from an earlier setup still counts as off
 - Every window can be turned off now (the On/Off switch at the top right next to the title in the settings window; roll, loot, winner, free rolls, group feed, recently looted, loot popup, money and the disenchant button). Off: nothing is shown or recorded, and Blizzard's own window is left alone: the roll window and loot window only replace Blizzard's frames when they are on (the change applies after /reload). The bags warning keeps its own switch
 - Recently looted: the item icons have the thin icon border of the theme as well
