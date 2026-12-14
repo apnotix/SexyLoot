@@ -10,7 +10,6 @@ ns.LootWindow = LW
 table.insert(ns.modules, LW)
 
 local WIDTH = 250
-local FOOT = 32
 local panel, title, closeBtn, allBtn
 local function HEAD() return panel.headH + 8 end   -- Titelband (oder nur Rand) plus Abstand
 local rows, slots = {}, {}
@@ -134,7 +133,9 @@ function LW:Draw()
     panel.footTex:SetShown(showAll)
     panel.footLine:SetShown(showAll)
     allBtn:SetShown(showAll)
-    local height = HEAD() + #slots * (h + 4 + gap) + (showAll and FOOT + 6 or 6)
+    panel.footTex:SetHeight(ns.FootHeight(cfg) - ns.INSET)
+    ns.PlaceAllButton(allBtn, cfg, allBtn.autoW)
+    local height = HEAD() + #slots * (h + 4 + gap) + (showAll and ns.FootHeight(cfg) + 6 or 6)
     panel:SetHeight(height)
     panel:SetBadge(#slots .. " " .. (#slots == 1 and T["Beutestück"] or T["Beutestücke"]))
     -- Der Anker sitzt mit der unteren Kante fest; wächst er mit den Zeilen, wanderte die Oberkante nach oben
@@ -276,14 +277,9 @@ end
 --------------------------------------------------------------------------
 -- Hotkey für "Alles nehmen"
 --------------------------------------------------------------------------
--- XML-Keybindings sind im Forever-Client nicht möglich. Darum hört ein eigener
--- Frame auf Tasten, solange das Beutefenster sichtbar ist (so macht es auch
--- Dialogue UI): er liegt in der Strata TOOLTIP, und in OnKeyDown wird per
--- SetPropagateKeyboardInput(nicht behandelt) entschieden, ob die Taste an das
--- Spiel weitergeht. Nur die Hotkey-Taste wird verschluckt, alles andere läuft
--- normal durch. Im Kampf lässt sich die Weitergabe nicht ändern: dort ist die
--- Abfrage im Kampf nur "mithören": der Hotkey löst "Alles nehmen" aus, die Taste
--- geht aber zusätzlich ans Spiel (Leertaste springt dann auch).
+-- XML-Keybindings sind im Forever-Client nicht möglich. Darum wird die Taste per
+-- SetOverrideBindingClick auf einen benannten Knopf gelegt (siehe LW:UpdateBinding),
+-- solange das Beutefenster offen ist (so machen es auch die Quest-Hotkeys in SexyQuestHelper).
 -- Der Hotkey liegt in SexyLootDB.hotkey (z. B. "SPACE", "CTRL-F").
 
 local MODS = { LSHIFT = 1, RSHIFT = 1, LCTRL = 1, RCTRL = 1, LALT = 1, RALT = 1, LMETA = 1, RMETA = 1 }
@@ -314,33 +310,45 @@ end
 
 LW.PrettyKey = Pretty
 function LW:HotkeyText() return Pretty(SexyLootDB.hotkey) end
+-- Taste, die am Knopf steht: die eigene aus den Einstellungen, sonst die aus den Tastenbelegungen des Spiels
+function LW:KeyText()
+    local hk = SexyLootDB.hotkey
+    if not hk then hk = GetBindingKey and GetBindingKey("CLICK SexyLootTakeAll:LeftButton") end
+    return hk and Pretty(hk) or nil
+end
 function LW:IsCapturing() return LW.capturing and true or false end
 
-local listener
-local lootOpen = false   -- LOOT_OPENED bis LOOT_CLOSED, unabhängig vom Anzeige-Zustand
+local bindOwner = CreateFrame("Frame")   -- Besitzer der Override-Bindung
+local bindBtn                             -- benannter Knopf, den die Taste anklickt
+local bindPending = false
 
--- Der Listener hört IMMER mit, sobald ein Hotkey gesetzt ist. Ob das Beutefenster
--- offen ist, wird erst beim Tastendruck geprüft. So gibt es keinen Zustand mehr,
--- der mit dem Fenster auseinanderlaufen kann (verpasstes Ereignis, Kampf, ...).
--- Alle anderen Tasten gehen unverändert durch (Weitergabe "ja", nach jedem
--- Loslassen neu gesetzt). Im Kampf nur, wenn die Weitergabe vorher auf "ja" gestellt
--- werden konnte, sonst würde der Frame im Kampf ALLE Tasten verschlucken.
-function LW:UpdateListener()
-    if not listener then return end
-    local want = SexyLootDB.hotkey and (not InCombatLockdown() or listener.passThrough)
-    listener:EnableKeyboard(want and true or false)
-    ns.Dbg("Hotkey-Abfrage", want and "an" or "aus", "Hotkey", SexyLootDB.hotkey,
-        "Beute offen", lootOpen, "Fenster", panel and panel:IsShown(), "Kampf", InCombatLockdown())
+-- Die Taste ist eine echte Tastenbelegung (SetOverrideBindingClick, wie bei den Quest-Hotkeys
+-- in SexyQuestHelper): der Client verarbeitet sie selbst, nichts wird zusätzlich ans Spiel
+-- gegeben. Sie gilt nur, solange das Beutefenster offen ist. Belegungen lassen sich im Kampf
+-- nicht ändern: öffnet sich das Fenster im Kampf, kommt die Belegung nach dem Kampf.
+-- Beim Schließen bleibt sie noch kurz, damit eine gehaltene Taste (Wiederholung) nicht
+-- beim Spiel ankommt (Sprung).
+function LW:UpdateBinding()
+    if not bindBtn then return end
+    if InCombatLockdown() then bindPending = true return end
+    bindPending = false
+    local hk = SexyLootDB.hotkey
+    ClearOverrideBindings(bindOwner)
+    if hk and panel and panel:IsShown() then
+        SetOverrideBindingClick(bindOwner, false, hk, "SexyLootTakeAll", "LeftButton")
+    end
+    ns.Dbg("Hotkey-Belegung", hk, "Fenster", panel and panel:IsShown(), "Kampf", InCombatLockdown())
 end
 
 function LW:UpdateHotkey()
     if not allBtn then return end
     -- Wie im Entzauber-Fenster: lesbare Taste in eckigen Klammern, golden
-    local hk = SexyLootDB.hotkey
-    local key = hk and Pretty(hk)
+    local key = self:KeyText()
+    ns.ApplyButtonFont(allBtn, ns.cfg.loot.allFontSize)
     allBtn.text:SetText(T["Alles nehmen"] .. (key and ("  |cffe8c26a[" .. key .. "]|r") or ""))
-    allBtn:SetWidth(key and math.max(100, allBtn.text:GetStringWidth() + 24) or 100)
-    self:UpdateListener()
+    allBtn.autoW = key and math.max(100, allBtn.text:GetStringWidth() + 24) or 100
+    ns.PlaceAllButton(allBtn, ns.cfg.loot, allBtn.autoW)
+    self:UpdateBinding()
 end
 
 -- Wartet auf die nächste Taste (mit Modifikatoren) und ruft onPick("CTRL-F") auf; Esc bricht ab
@@ -432,7 +440,7 @@ function LW:Init()
     local foot = panel:CreateTexture(nil, "BACKGROUND", nil, 1)
     foot:SetPoint("BOTTOMLEFT", ns.INSET, ns.INSET)
     foot:SetPoint("BOTTOMRIGHT", -ns.INSET, ns.INSET)
-    foot:SetHeight(FOOT - ns.INSET)
+    foot:SetHeight(ns.FootHeight(ns.cfg.loot) - ns.INSET)
     foot:SetColorTexture(SexyEditModeUI.BAND[1], SexyEditModeUI.BAND[2], SexyEditModeUI.BAND[3], 1)   -- Fußleiste wie im Einstellungsfenster, mit Linie darüber
     panel.footTex = foot
     local footLine = panel:CreateTexture(nil, "BACKGROUND", nil, 2)
@@ -451,58 +459,21 @@ function LW:Init()
         for i = GetNumLootItems(), 1, -1 do LootSlot(i) end
     end)
 
-    -- Hotkey-Abfrage: eigener Frame, nicht das Beutefenster selbst
-    listener = CreateFrame("Frame", nil, UIParent)
-    listener:SetFrameStrata("TOOLTIP")
-    listener:SetFrameLevel(10000)   -- ganz oben, damit uns kein anderer Frame die Taste vorwegnimmt
-    listener:SetScript("OnKeyDown", function(self, key)
-        local hk = SexyLootDB.hotkey
-        local combo = KeyCombo(key)
-        local combat = InCombatLockdown()
-        ns.Dbg("Taste", key, "als", combo, "Hotkey", hk, "Fenster", panel:IsShown(), "Kampf", combat)
-        local hit = hk and panel:IsShown() and combo == hk
-        if hit then allBtn:Click() end
-        -- Das Fenster schließt sich nach dem ersten Druck. Hält man die Taste länger,
-        -- käme die Wiederholung bei geschlossenem Fenster beim Spiel an (Sprung).
-        -- Darum Wiederholungen derselben Taste verbrauchen, bis sie losgelassen wird.
-        if hit then self.heldKey = key
-        elseif self.heldKey and self.heldKey == key then hit = true end
-        -- Die Weitergabe lässt sich im Kampf nicht ändern: dort bleibt sie "ja"
-        if not combat then
-            self:SetPropagateKeyboardInput(not hit)
-            if hit then
-                -- gleich danach wieder auf "weitergeben", falls ein Kampf beginnt
-                C_Timer.After(0, function()
-                    if not InCombatLockdown() then self:SetPropagateKeyboardInput(true) end
-                end)
-            end
-        end
-    end)
-    -- Nach einem verbrauchten Tastendruck bleibt die Weitergabe auf "nein". Ohne
-    -- OnKeyUp würde dann das Loslassen einer anderen Taste (z. B. der Lauftaste)
-    -- verschluckt, und der Charakter liefe weiter. Darum bei jedem Loslassen
-    -- wieder auf "weitergeben" stellen.
-    listener:SetScript("OnKeyUp", function(self, key)
-        if self.heldKey == key then self.heldKey = nil end
-        if not InCombatLockdown() then self:SetPropagateKeyboardInput(true) end
-    end)
-    -- Weitergabe von Anfang an auf "ja", solange wir nicht im Kampf sind; nur dann
-    -- darf die Abfrage im Kampf an bleiben (siehe UpdateListener)
-    local function PassThrough()
-        if not InCombatLockdown() then
-            listener:SetPropagateKeyboardInput(true)
-            listener.passThrough = true
-        end
-    end
-    PassThrough()
-    panel:HookScript("OnShow", function() LW:UpdateListener() end)
-    panel:HookScript("OnHide", function() LW:UpdateListener() end)
+    -- Knopf für die Tastenbelegung (benannt, damit die Belegung ihn findet)
+    bindBtn = CreateFrame("Button", "SexyLootTakeAll", UIParent)
+    bindBtn:SetScript("OnClick", function() if panel:IsShown() then allBtn:Click() end end)
+    panel:HookScript("OnShow", function() LW:UpdateBinding() end)
+    panel:HookScript("OnHide", function() C_Timer.After(0.4, function() LW:UpdateBinding() end) end)
+    -- Auch in den Tastenbelegungen des Spiels (Bindings.xml im Addon-Ordner, nicht in der .toc;
+    -- Optionen > Tastenbelegung > AddOns > SexyLoot): das Spiel verwaltet und speichert diese Taste selbst
+    _G.BINDING_HEADER_SEXYLOOT = "SexyLoot"
+    _G["BINDING_NAME_CLICK SexyLootTakeAll:LeftButton"] = T["Alles nehmen"]
     local regen = CreateFrame("Frame")
-    regen:RegisterEvent("PLAYER_REGEN_DISABLED")
-    regen:RegisterEvent("PLAYER_REGEN_ENABLED")
-    regen:SetScript("OnEvent", function(_, event)
-        if event == "PLAYER_REGEN_ENABLED" then PassThrough() end
-        LW:UpdateListener()
+    for _, e in ipairs({ "PLAYER_REGEN_ENABLED", "PLAYER_ENTERING_WORLD", "UPDATE_BINDINGS" }) do pcall(regen.RegisterEvent, regen, e) end
+    regen:SetScript("OnEvent", function(_, e)
+        if e == "PLAYER_REGEN_ENABLED" and not bindPending then return end
+        LW:UpdateBinding()
+        if e == "UPDATE_BINDINGS" then LW:UpdateHotkey() end   -- Taste aus den Tastenbelegungen des Spiels am Knopf anzeigen
     end)
 
     local ev = CreateFrame("Frame")
@@ -514,14 +485,10 @@ function LW:Init()
     ev:SetScript("OnEvent", function(_, event, a)
         if not ns.On("loot") then return end   -- ausgeschaltet: Blizzards Beutefenster arbeitet allein
         if event == "LOOT_OPENED" then
-            lootOpen = true
             LW:OnOpened(a)
-            LW:UpdateListener()
         elseif event == "LOOT_CLOSED" then
-            lootOpen = false
             LW.fastAt = nil
             LW:Close()
-            LW:UpdateListener()
         elseif event == "LOOT_SLOT_CLEARED" then LW:OnCleared(a)
         elseif event == "LOOT_SLOT_CHANGED" then LW:OnOpened()
         elseif event == "LOOT_BIND_CONFIRM" then LW:BindConfirm(a) end

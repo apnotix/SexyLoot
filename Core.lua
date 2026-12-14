@@ -14,7 +14,7 @@ ns.defaults = {
         bg = PANEL_BG, border = GOLD },
     winner = { enabled = true, size = 28, hold = 6, max = 3, glow = true, showPills = true, iconSize = 0, itemSize = 0, whoSize = 0, width = 480, cardGap = 28, slimWidth = 75, sound = false, soundKey = "kit:UI_EPICLOOT_TOAST", soundChannel = "Master",
         bg = PANEL_BG, border = GOLD },
-    loot = { enabled = true, auto = false, noAutoMoney = false, fastLoot = false, thr = 2, icon = 34, showPills = true, showAll = true, width = 250, nameSize = 0, rowGap = 0,
+    loot = { enabled = true, auto = false, noAutoMoney = false, fastLoot = false, thr = 2, icon = 34, showPills = true, showAll = true, allFull = false, allWidth = 0, allHeight = 22, allFontSize = 0, width = 250, nameSize = 0, rowGap = 0,
         bg = PANEL_BG, border = GOLD },
     feed = { enabled = true, hideStamp = false, sortPlayers = false, noFade = false, fade = 20, width = 340, height = 160, size = 15, lineGap = 0, outline = false, stampColor = { 0.53, 0.53, 0.53 },
         bg = { 0.08, 0.065, 0.05, 1 }, border = GOLD },
@@ -437,6 +437,39 @@ function ns.StyleButton(b)
     end
 end
 
+-- Fußleiste des Beutefensters mit dem Knopf "Alles nehmen": Höhe, Breite und "volle Breite" kommen aus den
+-- Einstellungen (allHeight, allWidth, allFull). Gilt für das echte Fenster und die Vorschau.
+-- Primärfarbe des Themes (Fläche des auffälligen Knopfs, bei Stars das Blau) und die Schrift darauf
+function ns.Primary()
+    local SEM = LibStub("SexyEditMode-1.0", true)
+    local C = SEM and SEM.hubColors
+    return (C and C.button) or SexyEditModeUI.ACCENT or SexyEditModeUI.GOLD, (C and C.buttonText) or { 0.08, 0.065, 0.05 }
+end
+
+function ns.FootHeight(cfg) return (cfg.allHeight or 22) + 10 end
+-- Schrift des Knopfs: Schriftobjekt des Addons, bei size > 0 mit eigener Größe (0 = automatisch)
+function ns.ApplyButtonFont(btn, size)
+    btn.fontSize = size
+    local t = btn.text
+    t:SetFontObject(SexyLootButton)
+    if size and size > 0 then
+        local path, _, flags = t:GetFont()
+        if path then t:SetFont(path, size, flags) end
+    end
+end
+
+function ns.PlaceAllButton(btn, cfg, autoW)
+    ns.ApplyButtonFont(btn, cfg.allFontSize)
+    btn:ClearAllPoints()
+    btn:SetHeight(cfg.allHeight or 22)
+    btn:SetPoint("BOTTOMRIGHT", -8, 6)
+    if cfg.allFull then
+        btn:SetPoint("BOTTOMLEFT", 8, 6)
+    else
+        btn:SetWidth((cfg.allWidth or 0) > 0 and cfg.allWidth or autoW or 100)
+    end
+end
+
 function ns.Button(parent)
     local SEM = LibStub("SexyEditMode-1.0", true)
     if SEM and SEM.ui and SEM.ui.HeaderButton then
@@ -452,7 +485,7 @@ function ns.Button(parent)
         local function Refresh(self)
             local t = self.text
             local s = t:GetText() or ""
-            t:SetFontObject(SexyLootButton)
+            ns.ApplyButtonFont(self, self.fontSize)
             t:SetDrawLayer("OVERLAY", 7)
             t:SetTextColor(SexyEditModeUI.GOLD[1], SexyEditModeUI.GOLD[2], SexyEditModeUI.GOLD[3], 1)
             t:SetAlpha(1)
@@ -614,6 +647,13 @@ function ns.ApplyStyle(panel, key)
         panel.backdropInUse = backdrop
     end
     local bg, bd = cfg.bg, cfg.border
+    -- Fensterfläche und Band folgen dem Theme (Stars: blau statt braun), solange sie nicht selbst geändert wurden
+    -- (gespeichert in SexyLootDB.cfg[key]) und der gemeinsame Stil keine eigenen Werte liefert
+    local saved = SexyLootDB and SexyLootDB.cfg and SexyLootDB.cfg[key]
+    if not ns.shared and not (saved and saved.bg) and SexyEditModeUI.BG then
+        local tb = SexyEditModeUI.BG
+        bg = { tb[1], tb[2], tb[3], bg[4] }
+    end
     local alpha = cfg.opacity or bg[4]   -- Deckkraft des Fensters (Einstellung), sonst der Wert der Vorgabe
     -- Daylight UI übernehmen (SexyEditMode): die Hülle von Daylight UI zeichnet Fläche und Rand, die eigene Fläche entfällt
     local SEM = LibStub("SexyEditMode-1.0", true)
@@ -621,7 +661,7 @@ function ns.ApplyStyle(panel, key)
     panel.fill:SetColorTexture(bg[1], bg[2], bg[3], skinned and 0 or alpha)
     panel.accent:SetColorTexture(bd[1], bd[2], bd[3], skinned and 0 or bd[4])
     if panel.band then
-        local bc = ns.shared and ns.shared.band or { 0.15, 0.12, 0.07 }
+        local bc = ns.shared and ns.shared.band or SexyEditModeUI.BAND or { 0.15, 0.12, 0.07 }
         panel.band:SetColorTexture(bc[1], bc[2], bc[3], alpha)
     end
 end

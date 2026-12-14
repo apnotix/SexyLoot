@@ -151,7 +151,7 @@ SexyLoot merkt sich, wofür Gold kam und ging: Beute (auch der Gruppenanteil), Q
 | 🎲 Rollfenster | Wer den Gegenstand für eine Quest braucht (SexyQuestHelper) · Würfe am Item ausblenden · Neue Fenster nach oben wachsen lassen · Animationen · Abstand zwischen Fenstern · Schriftgröße der Würfe · Maximale Höhe der Liste · Fenster nach dem Wurf anzeigen (Sekunden) |
 | 🎯 Freie Würfe | Schon bei einem Würfler anzeigen · Liste leeren nach (Sekunden ohne Wurf) · Maximale Zeilen · Schriftgröße · Ansage-Kanal wechseln · Kanal-Nummer · Test-Würfe starten |
 | 🏆 Gewinner-Anzeige | Schriftgröße · Anzeigedauer · Gleichzeitig angezeigte Gewinner · Test-Gewinner anzeigen |
-| 🎁 Beutefenster | Graue Items automatisch einsammeln · Geld nicht automatisch einsammeln · Schnell plündern · Gruppenloot-Markierung ab Qualität · Symbolgröße · Hotkey für „Alles nehmen“ festlegen oder entfernen · Testbeute öffnen |
+| 🎁 Beutefenster | Graue Items automatisch einsammeln · Geld nicht automatisch einsammeln · Schnell plündern · Gruppenloot-Markierung ab Qualität · Symbolgröße · Knopf „Alles nehmen“: Höhe, Breite oder volle Breite · Hotkey für „Alles nehmen“ festlegen oder entfernen · Testbeute öffnen |
 | 📜 Gruppen-Feed | Zeitstempel ausblenden · Wurfdetails nach Spielerreihenfolge sortieren · Nachrichten nicht ausblenden · Ausblenden nach (Sekunden) · Breite · Höhe · Schriftgröße · Feed leeren |
 | ✨ Loot-Einblendung | Wert ausblenden · Anzeigedauer · Anzahl Zeilen · Test-Beute anzeigen |
 | 💰 Geld | Nur Position · Gespeicherte Charaktere zurücksetzen |

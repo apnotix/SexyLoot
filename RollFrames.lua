@@ -112,7 +112,11 @@ local function MakeButton(row, kind, index)
     -- flache dunkle Fläche
     b.bg = b:CreateTexture(nil, "BACKGROUND")
     b.bg:SetAllPoints()
-    b.bg:SetColorTexture(0.075, 0.062, 0.04, 1)
+    b.bg:SetColorTexture(SexyEditModeUI.BG[1], SexyEditModeUI.BG[2], SexyEditModeUI.BG[3], 1)   -- Fensterfarbe des Themes
+    -- gewählte Antwort: Fläche in der Primärfarbe des Themes
+    b.prim = b:CreateTexture(nil, "BACKGROUND", nil, 2)
+    b.prim:SetAllPoints()
+    b.prim:Hide()
     -- Rand wie bei den Fenstern (Tooltip-Rand); beim Darüberfahren heller, bei der gewählten Antwort voll golden
     b.rim = CreateFrame("Frame", nil, b, "BackdropTemplate")
     b.rim:SetAllPoints(b)
@@ -129,8 +133,16 @@ local function MakeButton(row, kind, index)
         elseif self.hovering then self.rim:SetBackdropBorderColor(0.7, 0.58, 0.3, 1)
         else self.rim:SetBackdropBorderColor(SexyEditModeUI.EDGE[1], SexyEditModeUI.EDGE[2], SexyEditModeUI.EDGE[3], 1) end
     end
+    function b:TextColor()
+        if self.chosen then local _, t = ns.Primary(); return t[1], t[2], t[3] end
+        return 0.95, 0.92, 0.86
+    end
     function b:ShowChosen(on)
         self.chosen = on and true or false
+        local p = ns.Primary()
+        self.prim:SetColorTexture(p[1], p[2], p[3], 1)
+        self.prim:SetShown(self.chosen)
+        self.text:SetTextColor(self:TextColor())
         self:UpdateEdges()
     end
     b.icon = b:CreateTexture(nil, "ARTWORK")
@@ -175,7 +187,7 @@ local function MakeButton(row, kind, index)
         GameTooltip_Hide()
         self.hovering = false
         self.hover:Hide()
-        self.text:SetTextColor(0.95, 0.92, 0.86)
+        self.text:SetTextColor(self:TextColor())
         self:UpdateEdges()
     end)
     return b
@@ -233,7 +245,7 @@ local function NewRow()
     r.nameFont = { r.name:GetFont() }
     r.sub = r:CreateFontString(nil, "OVERLAY", "SexyLootSmall")
     r.sub:SetPoint("TOPLEFT", r.name, "BOTTOMLEFT", 0, -3)
-    r.sub:SetTextColor(0.6, 0.55, 0.45)
+    do local m = LibStub("SexyEditMode-1.0").hubColors; m = m and m.muted or { 0.6, 0.55, 0.45 }; r.sub:SetTextColor(m[1], m[2], m[3]) end
     -- Rüstungsklasse (Stoff, Leder, Kette, Platte) als Etikett unter dem Namen; "Bindet beim Aufheben" rückt daneben
     r.armor = ns.Pill(r)
     r.armor.tex:SetPoint("TOPLEFT", r.name, "BOTTOMLEFT", 0, -3)

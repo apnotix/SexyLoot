@@ -21,7 +21,7 @@ There is no compiler, linter or test suite. Deploy by copying or symlinking this
 - **No `UIDropDownMenuTemplate`** frames from addons (blocked). Never use `RegisterDropdown`, `type = "select"` dropdown widgets or the native drop-down templates. Use checkboxes, sliders and buttons.
 - **`COMBAT_LOG_EVENT_UNFILTERED` registration is blocked** on the beta; this addon does not use it. Loot and roll information comes from `CHAT_MSG_LOOT`, `START_LOOT_ROLL`, `CANCEL_LOOT_ROLL` and the `LOOT_*` events.
 - `GetAddOnMetadata` / `C_AddOns.GetAddOnMetadata` are unreliable; do not call them at file-load time.
-- XML `<Binding>` elements are rejected; no keybindings.
+- XML `<Binding>` elements work in a separate `Bindings.xml` that is NOT listed in the .toc (as in SexyQuestHelper); listed in the .toc they are rejected.
 
 ## Architecture
 

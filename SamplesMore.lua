@@ -7,7 +7,7 @@ local T = ns.T
 -- Aufruf: ns.Samples[key](host, cache) -> { w, h, parts = { { name, x, y, w, h, jump }, ... } }
 
 local S = ns.Samples
-local CARD = { 0.145, 0.125, 0.10, 1 }
+local CARD = SexyEditModeUI.ROWBG   -- Kartenfarbe des Themes (die Tabelle wird beim Themewechsel an Ort und Stelle überschrieben)
 local MEDIA = ns.MEDIA or "Interface/AddOns/SexyLoot/media/"
 
 local function Coins(copper, size)
@@ -223,7 +223,7 @@ local LOOT = {
 
 function S.loot(host, c)
     local cfg = ns.cfg.loot
-    local W, FOOT = cfg.width or 250, 32
+    local W, FOOT = cfg.width or 250, ns.FootHeight(cfg)
 
     if not c.win then
         local w = ns.FramedPanel(host, T["Beutefenster"])
@@ -326,6 +326,12 @@ function S.loot(host, c)
     w.foot:SetShown(showAll)
     w.footLine:SetShown(showAll)
     w.all:SetShown(showAll)
+    w.foot:SetHeight(FOOT - ns.INSET)
+    -- Taste am Knopf wie im echten Fenster
+    local key = ns.LootWindow and ns.LootWindow:KeyText()
+    ns.ApplyButtonFont(w.all, cfg.allFontSize)
+    w.all.text:SetText(T["Alles nehmen"] .. (key and ("  |cffe8c26a[" .. key .. "]|r") or ""))
+    ns.PlaceAllButton(w.all, cfg, key and math.max(100, w.all.text:GetStringWidth() + 24) or 100)
     local H = head + n * (h + 4 + gap) + (showAll and FOOT + 6 or 6)
     w:SetBadge(n .. " " .. T["Beutestücke"])
     w:SetSize(W, H)
