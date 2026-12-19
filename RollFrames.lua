@@ -230,6 +230,12 @@ local function NewRow()
     r.hit:SetScript("OnClick", function()
         if IsModifiedClick("CHATLINK") or IsModifiedClick("DRESSUP") then
             if r.link then HandleModifiedItemClick(r.link) end
+        elseif r.strip then
+            r.fullOpen = true   -- Ergebnisleiste: Klick zeigt die ganze Karte mit der Spielertabelle
+            RF:UpdateChips(r)
+        elseif r.chosen and not r.done and r.fullOpen then
+            r.fullOpen = false   -- und wieder zurück zur Ergebnisleiste
+            RF:UpdateChips(r)
         elseif (r.nLines or 0) > 0 then
             -- aktuellen Zustand umkehren; ab jetzt gilt die Wahl des Spielers
             r.userCollapsed = not r.compact
@@ -297,6 +303,35 @@ local function NewRow()
     r.timerText:SetPoint("TOPRIGHT", r, "TOPRIGHT", -8, -33)
     r.timerText:SetJustifyH("RIGHT")
 
+    -- Ergebnisleiste (nach deiner Wahl, solange der Wurf läuft): deine Wahl als Etikett oben rechts, darunter alle Würfe in einer
+    -- umbrechenden Zeile statt Knöpfen und Spielertabelle (siehe ApplyStrip)
+    r.stripChip = CreateFrame("Frame", nil, r)
+    r.stripChip:SetHeight(20)
+    r.stripChip:SetPoint("TOPRIGHT", r, "TOPRIGHT", -8, -8)
+    r.stripChip.bg = r.stripChip:CreateTexture(nil, "BACKGROUND")
+    r.stripChip.bg:SetAllPoints()
+    r.stripChip.icon = r.stripChip:CreateTexture(nil, "ARTWORK")
+    r.stripChip.icon:SetSize(14, 14)
+    r.stripChip.icon:SetPoint("LEFT", 6, 0)
+    r.stripChip.text = r.stripChip:CreateFontString(nil, "OVERLAY", "SexyLootSmall")
+    r.stripChip.text:SetPoint("LEFT", r.stripChip.icon, "RIGHT", 4, 0)
+    r.stripChip:Hide()
+    r.stripText = r:CreateFontString(nil, "OVERLAY", "SexyLootSmall")
+    r.stripText:SetPoint("TOPLEFT", r, "TOPLEFT", 10, -60)
+    r.stripText:SetJustifyH("LEFT")
+    r.stripText:SetJustifyV("TOP")
+    r.stripText:SetWordWrap(true)
+    r.stripText:SetSpacing(3)
+    r.stripText:Hide()
+    r.stripBtn = CreateFrame("Button", nil, r)
+    r.stripBtn:SetPoint("TOPLEFT", r, "TOPLEFT", 6, -58)
+    r.stripBtn:SetPoint("TOPRIGHT", r, "TOPRIGHT", -6, -58)
+    r.stripBtn:SetHeight(20)
+    r.stripBtn:SetScript("OnEnter", function(self) RF:ShowPlayerTip(r, self) end)
+    r.stripBtn:SetScript("OnLeave", GameTooltip_Hide)
+    r.stripBtn:SetScript("OnClick", function() r.fullOpen = true; RF:UpdateChips(r) end)
+    r.stripBtn:Hide()
+
     r:SetScript("OnUpdate", function(self)
         if not self.expires then return end
         local left = math.max(0, self.expires - GetTime())
@@ -332,6 +367,7 @@ local function Acquire()
     -- Klicks auf Bedarf/Gier bei echten Würfen ins Leere laufen (Vorschauzeilen
     -- aus dem Edit Mode landen im Pool).
     r.preview, r.transmog, r.compact, r.userCollapsed, r.pending = nil, false, false, nil, nil
+    r.fullOpen, r.strip, r.stripApplied = nil, false, nil
     r.fullH, r.nLines, r.names, r.expires = nil, 0, nil, nil
     r.timerText:SetText("")
     r.shownSecs, r.shownDone = nil, nil
@@ -411,6 +447,38 @@ local function ShowDetail(r, full)
     r.sumBtn:SetShown(not full)
 end
 
+-- Ergebnisleiste: nach deiner Wahl, solange der Wurf läuft (Einstellung "strip"); ein Klick auf den Kopf zeigt die ganze Karte
+local function IsStrip(r)
+    return ns.cfg.roll.strip ~= false and r.chosen and not r.done and not r.fullOpen and true or false
+end
+
+-- Schaltet eine Karte zwischen Ergebnisleiste und ganzer Karte um (Knöpfe, Unterzeile, Etikett, Kurzzeile, Namensbreite)
+local function ApplyStrip(r, on)
+    r.stripChip:SetShown(on)
+    r.stripText:SetShown(on)
+    r.stripBtn:SetShown(on)
+    for _, k in ipairs(KINDS) do r.btn[k]:SetShown(not on) end
+    if on then
+        r.sub:Hide(); r.armor:Hide()
+        r.sep:Hide(); r.sumBtn:Hide()
+    end
+    if r.stripApplied == on then return end
+    r.stripApplied = on
+    r.name:ClearAllPoints()
+    r.name:SetPoint("TOPLEFT", r, "TOPLEFT", 52, -8)
+    r.summary:ClearAllPoints()
+    if on then
+        r.name:SetPoint("RIGHT", r.stripChip, "LEFT", -6, 0)
+        r.summary:SetPoint("TOPLEFT", r, "TOPLEFT", 52, -27)
+        r.summary:SetPoint("TOPRIGHT", r, "TOPRIGHT", -70, -27)
+    else
+        r.name:SetPoint("RIGHT", r, "RIGHT", -8, 0)
+        r.summary:SetPoint("TOPLEFT", 10, -(64 + BTN_OFF))
+        r.summary:SetPoint("TOPRIGHT", -10, -(64 + BTN_OFF))
+        RF:Look(r)   -- Unterzeile und Rüstungsetikett wieder nach den Einstellungen
+    end
+end
+
 function RF:Layout()
     local cfg, anchor = ns.cfg.roll, ns.frames.roll
     -- Wird die Liste zu hoch (viele Items gleichzeitig), klappen Zeilen auf den Kopf
@@ -423,7 +491,7 @@ function RF:Layout()
     local limit = cfg.maxHeight - (win.headH + 16)
     local total = 0
     for _, r in ipairs(active) do
-        r.compact = r.userCollapsed == true and (r.fullH or FULL_H) > COMPACT_H
+        r.compact = not IsStrip(r) and r.userCollapsed == true and (r.fullH or FULL_H) > COMPACT_H
         total = total + (r.compact and COMPACT_H or (r.fullH or FULL_H)) + cfg.gap
     end
     if total > limit then
@@ -441,7 +509,7 @@ function RF:Layout()
         for _, o in ipairs(order) do
             if total <= limit then break end
             local r = o.r
-            if not r.compact and (r.fullH or FULL_H) > COMPACT_H then
+            if not r.compact and not IsStrip(r) and (r.fullH or FULL_H) > COMPACT_H then
                 total = total - (r.fullH - COMPACT_H)
                 r.compact = true
             end
@@ -452,7 +520,10 @@ function RF:Layout()
     local M = ns.Motion
     for _, r in ipairs(active) do
         local target = r.compact and COMPACT_H or (r.fullH or FULL_H)
-        ShowDetail(r, not r.compact)
+        local strip = IsStrip(r)
+        r.strip = strip
+        ShowDetail(r, not r.compact and not strip)
+        ApplyStrip(r, strip)
         if not r.placed then
             r.placed, r.curH = true, target
             M.Tween(r, "enter", 12, 0, 0.22, function(v) r.enterOff = v; RF:Place(false) end)
@@ -735,6 +806,40 @@ function RF:UpdateChips(r)
         r.summary:SetText("|cffaaaaaa" .. T("%d von %d haben gewählt", chosen, #r.roster) .. "|r")
     end
     r.fullH = bottom + 8
+    -- Ergebnisleiste: deine Wahl als Etikett, alle Würfe in einer umbrechenden Zeile; die Karte ist nur so hoch wie diese Zeile
+    if IsStrip(r) then
+        local pick, own = r.chosen, nil
+        for _, name in ipairs(r.roster) do if ns.IsMe(name) then own = r.rolls[name] end end
+        local chip = r.stripChip
+        local pc, pt = ns.Primary()
+        chip.bg:SetColorTexture(pc[1], pc[2], pc[3], 1)
+        chip.icon:SetTexture(TEX[pick])
+        chip.text:SetTextColor(pt[1], pt[2], pt[3])
+        chip.text:SetText(LABEL[pick] .. (own and (" " .. own) or ""))
+        chip:SetWidth(30 + chip.text:GetStringWidth())
+        local parts, first = {}, true
+        for _, name in ipairs(names) do
+            local pk, roll = r.picks[name], r.rolls[name]
+            local icon = pk and ("|T" .. TEX[pk] .. ":" .. (size + 2) .. "|t ") or ""
+            local nm = pk and ns.ColorName(name) or ("|cff8a8a8a" .. ns.Short(name) .. "|r")
+            local num = ""
+            if roll then
+                num = " " .. (first and ("|cffe8c26a" .. roll .. "|r") or tostring(roll))
+                first = false
+            elseif not pk then
+                num = " |cff8a8a8a…|r"
+            end
+            local entry = icon .. nm .. num
+            if pk == "pass" then entry = "|cff8a8a8a" .. entry .. "|r" end
+            parts[#parts + 1] = entry
+        end
+        r.stripText:SetFont(ns.FONT_TEXT, size, "")
+        r.stripText:SetWidth(WIDTH - 36)
+        r.stripText:SetText(table.concat(parts, "     "))
+        local th = #parts > 0 and math.max(size + 2, r.stripText:GetStringHeight()) or 0
+        r.stripBtn:SetHeight(th + 4)
+        r.fullH = 60 + th + 10
+    end
     r.chipsDone = true   -- ab jetzt dürfen Änderungen animiert werden (die erste Füllung springt)
     self:Layout()
 end

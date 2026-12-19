@@ -105,7 +105,7 @@ Gerade gelootete Items erscheinen kurz als Karten mit Symbol (Rahmen in Qualitä
 Gelootetes **Geld** erscheint ebenfalls in der Einblendung, summiert oder (Option) jeder Betrag einzeln. Selbst hergestellte Items werden mit angezeigt.
 
 ### 🧲 Andocken
-Jedes Fenster lässt sich im Edit Mode an ein anderes andocken: **„Andocken: Ziel wechseln“** schaltet durch Aus und die anderen Fenster, **„Andocken: Seite wechseln“** wählt unten, oben, links oder rechts. Das Fenster wandert dann mit seinem Ziel. Ziehst du es im Edit Mode selbst, löst es sich wieder. Die Auswahl steht im Chat.
+Jedes Fenster lässt sich im Edit Mode an ein anderes andocken: **„Andocken: Ziel wechseln“** schaltet durch Aus und die anderen Fenster, **„Andocken: Seite wechseln“** wählt unten, oben, links oder rechts. Das Fenster wandert dann mit seinem Ziel. Als Ziel stehen auch die Fenster der anderen Sexy-Addons (SexyQuestHelper, SexyInterrupter, SexyHarvester), sofern sie geladen sind. Ziehst du es im Edit Mode selbst, löst es sich wieder. Die Auswahl steht im Chat.
 
 ### 💰 Geld
 Kleiner Rahmen mit deinem aktuellen Geld und dem Verkaufswert aller Items in deinen Taschen. Der Tooltip zeigt das Geld all deiner Charaktere (sobald du sie einmal gespielt hast). Position und Farben im Edit Mode.

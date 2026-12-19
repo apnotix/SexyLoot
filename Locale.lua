@@ -279,6 +279,7 @@ local en = {
     ["Knopf über die volle Breite"] = "Button across the full width",
     ["Knopfbreite"] = "Button width",
     ["Knopfhöhe"] = "Button height",
+    ["Nach dem Würfeln: Ergebnisleiste statt ganzer Karte"] = "After rolling: result strip instead of the full card",
     ["Knopf „Alles nehmen“"] = "\"Take all\" button",
     ["Schriftgröße Knopf"] = "Button font size",
     ["Zeilenabstand"] = "Line spacing",
