@@ -8,7 +8,7 @@ local ADDON, ns = ...
 local PANEL_BG = { 0.08, 0.065, 0.05, 1 }
 local GOLD = { 0.42, 0.34, 0.15, 1 }
 ns.defaults = {
-    roll = { enabled = true, cardOpacity = 1, nameSize = 0, showArmor = true, showBound = true, showQuest = true, showBar = true, showTimer = true, btnLabels = true, showCheck = true, zebra = true, lineGap = 0, animate = true, hideRolls = false, growUp = false, gap = 10, size = 14, hold = 12, maxHeight = 440,
+    roll = { enabled = true, strip = true, cardOpacity = 1, nameSize = 0, showArmor = true, showBound = true, showQuest = true, showBar = true, showTimer = true, btnLabels = true, showCheck = true, zebra = true, lineGap = 0, animate = true, hideRolls = false, growUp = false, gap = 10, size = 14, hold = 12, maxHeight = 440,
         bg = PANEL_BG, border = GOLD },
     freeroll = { enabled = true, single = false, size = 14, hold = 30, rows = 10, chanNum = 1, showRank = true, showButton = true, showBar = true, width = 260, lineGap = 0, showCheck = true, zebra = true,
         bg = PANEL_BG, border = GOLD },

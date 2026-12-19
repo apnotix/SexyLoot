@@ -2,6 +2,9 @@
 
 ## 0.1.35
 
+- Roll window: after you have chosen, while the roll is still running, the card shrinks to a result strip (proposal C): item, your choice as a label (with your roll) at the top right, the timer bar, and below it all rolls in one wrapping line (best first, the highest roll in gold, passes grayed). With two rolls at once the window stays low. A click on the head shows the whole card with the player table again (and back); hovering the rolls shows the full list. Option "After rolling: result strip instead of the full card" (on). Cards where you still have to choose stay as they were.
+- Docking in Edit Mode: dropping a window right next to another one (also a window of another Sexy addon) docks it there, with the side and alignment taken from where it was dropped (needs the new SexyEditMode). Shift while dragging: no docking.
+- Docking: besides the own windows, the windows of the other Sexy addons (SexyQuestHelper, SexyInterrupter, SexyHarvester ...) can be chosen as the docking target in "Dock to", as far as they are loaded. A stored target of another addon stays and applies as soon as that addon is loaded. Docking to each other in a ring is excluded across addons too.
 - Loot window: the hotkey is shown on the "Take all" button in the preview too, and the key from the game's key bindings (Options > Key Bindings > AddOns > SexyLoot) is shown on the button when no own hotkey is set.
 - The loot window preview uses the card colour of the theme (no more brown cards).
 - Loot window settings: everything about the "Take all" button (show, full width, width, height, font size, hotkey) is grouped under its own heading "Take all" button. The chosen answer in the roll window keeps its golden border; only its background is the primary colour. The previews follow the theme colours too (cards).

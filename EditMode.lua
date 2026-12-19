@@ -244,6 +244,7 @@ local function Setup(key, title, settings)
         name = title,
         addon = "SexyLoot",
         dock = false,   -- SexyLoot hat eigenes Andocken (Dock.lua)
+        onDropDock = function(te, side, align) ns.Dock:DropDock(key, te, side, align) end,   -- im Edit Mode neben ein Fenster gezogen
         group = GROUP[key] and GROUP[key][1],
         groupName = GROUP[key] and T[GROUP[key][2]],
         category = CATEGORY[key] and T[CATEGORY[key]],
@@ -311,6 +312,7 @@ function ns.SetupEditMode()
     Setup("roll", T["SexyLoot: Rollfenster"], {
         Header(T["Darstellung"], "look"),
         Check("roll", "hideRolls", T["Würfe am Item ausblenden"]),
+        Check("roll", "strip", T["Nach dem Würfeln: Ergebnisleiste statt ganzer Karte"]),
         Check("roll", "hideHeader", T["Kopfzeile ausblenden"]),
         { type = "slider", name = T["Deckkraft der Karten"], min = 30, max = 100, step = 2, jump = "roll.cardOpacity",
             format = Pct,
