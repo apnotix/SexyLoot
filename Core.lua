@@ -869,6 +869,9 @@ SLASH_SEXYLOOT2 = "/sl"
 SlashCmdList.SEXYLOOT = function(msg)
     local rawMsg = msg or ""
     msg = rawMsg:lower()
+    -- hide | show | toggle | list [Fenster]: Fenster ein-/ausblenden (gemeinsam in SexyEditMode)
+    local SEM = LibStub("SexyEditMode-1.0", true)
+    if SEM and SEM.SlashWindows and SEM:SlashWindows("SexyLoot", rawMsg) then return end
     if msg == "roll" then
         ns.Actions.testRoll()
     elseif msg == "loot" then
@@ -902,7 +905,7 @@ SlashCmdList.SEXYLOOT = function(msg)
     elseif msg == "test" then
         ns.Actions.testRoll(); ns.Actions.openLoot(); ns.Feed:Test(); ns.MyLoot:Test(); ns.Toast:Test()
     else
-        print("|cffe8c26aSexyLoot|r: /sexyloot test | roll | loot | feed | mine | toast | winner | freeroll | bags | de | ledger")
+        print("|cffe8c26aSexyLoot|r: /sexyloot test | roll | loot | feed | mine | toast | winner | freeroll | bags | de | ledger | hide | show | toggle | list [window]")
         print(ns.T["Positionen und Optionen: /sem öffnen, dort „Fenster entsperren“ wählen und ein SexyLoot-Fenster anklicken."])
     end
 end
