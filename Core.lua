@@ -8,7 +8,7 @@ local ADDON, ns = ...
 local PANEL_BG = { 0.08, 0.065, 0.05, 1 }
 local GOLD = { 0.42, 0.34, 0.15, 1 }
 ns.defaults = {
-    roll = { enabled = true, strip = true, cardOpacity = 1, nameSize = 0, showArmor = true, showBound = true, showQuest = true, showBar = true, showTimer = true, btnLabels = true, showCheck = true, zebra = true, lineGap = 0, animate = true, hideRolls = false, growUp = false, gap = 10, size = 14, hold = 12, maxHeight = 440,
+    roll = { enabled = true, strip = true, classIcons = true, cardOpacity = 1, nameSize = 0, showArmor = true, showBound = true, showQuest = true, showBar = true, showTimer = true, btnLabels = true, showCheck = true, zebra = true, lineGap = 0, animate = true, hideRolls = false, growUp = false, gap = 10, size = 14, hold = 12, maxHeight = 440,
         bg = PANEL_BG, border = GOLD },
     freeroll = { enabled = true, single = false, size = 14, hold = 30, rows = 10, chanNum = 1, showRank = true, showButton = true, showBar = true, width = 260, lineGap = 0, showCheck = true, zebra = true,
         bg = PANEL_BG, border = GOLD },
@@ -771,7 +771,8 @@ function ns.Roster()
     return list
 end
 
-function ns.ColorName(name)
+-- Klasse eines Spielers (Klassendatei, z. B. "WARRIOR") aus den bekannten Namen; nil, wenn unbekannt
+function ns.ClassOf(name)
     name = ns.Short(name)
     local class = ns.classByName[name]
     if not class then
@@ -779,6 +780,23 @@ function ns.ColorName(name)
             if ns.SameName(known, name) then class = c break end
         end
     end
+    return class
+end
+
+-- Klassensymbol als Text vor einem Namen ("|T...|t "), solange die Einstellung roll.classIcons an ist; leer, wenn die Klasse unbekannt ist
+function ns.ClassIconText(name, size)
+    if ns.cfg.roll.classIcons == false then return "" end
+    local class = ns.ClassOf(name)
+    local coords = class and CLASS_ICON_TCOORDS and CLASS_ICON_TCOORDS[class]
+    if not coords then return "" end
+    size = size or 14
+    return ("|TInterface\\GLUES\\CHARACTERCREATE\\UI-CHARACTERCREATE-CLASSES:%d:%d:0:0:256:256:%d:%d:%d:%d|t "):format(
+        size, size, coords[1] * 256, coords[2] * 256, coords[3] * 256, coords[4] * 256)
+end
+
+function ns.ColorName(name)
+    name = ns.Short(name)
+    local class = ns.ClassOf(name)
     local c = class and RAID_CLASS_COLORS and RAID_CLASS_COLORS[class]
     if c then return ("|cff%02x%02x%02x%s|r"):format(c.r * 255, c.g * 255, c.b * 255, name) end
     return name

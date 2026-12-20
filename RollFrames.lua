@@ -429,7 +429,7 @@ function RF:ShowPlayerTip(r, owner)
     for _, name in ipairs(r.names or {}) do
         local pick = r.picks[name]
         local right = pick and (LABEL[pick] .. (r.rolls[name] and ("  " .. r.rolls[name]) or "")) or "..."
-        GameTooltip:AddDoubleLine(ns.ColorName(name) .. (r.winner == name and "  |T" .. CHECK .. ":14|t" or ""),
+        GameTooltip:AddDoubleLine(ns.ClassIconText(name, 14) .. ns.ColorName(name) .. (r.winner == name and "  |T" .. CHECK .. ":14|t" or ""),
             right, 1, 1, 1, 0.9, 0.9, 0.9)
     end
     GameTooltip:Show()
@@ -739,14 +739,14 @@ function RF:UpdateChips(r)
         if pick then
             l.pickIcon:SetTexture(TEX[pick])
             l.pickIcon:Show()
-            l.name:SetText(ns.ColorName(name))
+            l.name:SetText(ns.ClassIconText(name, size + 2) .. ns.ColorName(name))
             if not l.counting then l.roll:SetText(roll and tostring(roll) or "") end
             l.roll:SetTextColor(winner and 1 or 0.95, winner and 0.82 or 0.95, winner and 0.2 or 0.95)
             -- Passen tritt optisch zurück
             l:SetAlpha(pick == "pass" and 0.55 or 1)
         else
             l.pickIcon:Hide()
-            l.name:SetText("|cff8a8a8a" .. ns.Short(name) .. "|r")
+            l.name:SetText(ns.ClassIconText(name, size + 2) .. "|cff8a8a8a" .. ns.Short(name) .. "|r")
             l.roll:SetText("|cff8a8a8a…|r")
             l:SetAlpha(0.8)
         end
@@ -821,7 +821,7 @@ function RF:UpdateChips(r)
         for _, name in ipairs(names) do
             local pk, roll = r.picks[name], r.rolls[name]
             local icon = pk and ("|T" .. TEX[pk] .. ":" .. (size + 2) .. "|t ") or ""
-            local nm = pk and ns.ColorName(name) or ("|cff8a8a8a" .. ns.Short(name) .. "|r")
+            local nm = ns.ClassIconText(name, size + 2) .. (pk and ns.ColorName(name) or ("|cff8a8a8a" .. ns.Short(name) .. "|r"))
             local num = ""
             if roll then
                 num = " " .. (first and ("|cffe8c26a" .. roll .. "|r") or tostring(roll))

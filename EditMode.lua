@@ -313,6 +313,7 @@ function ns.SetupEditMode()
         Header(T["Darstellung"], "look"),
         Check("roll", "hideRolls", T["Würfe am Item ausblenden"]),
         Check("roll", "strip", T["Nach dem Würfeln: Ergebnisleiste statt ganzer Karte"]),
+        Check("roll", "classIcons", T["Klassensymbole vor den Namen"]),
         Check("roll", "hideHeader", T["Kopfzeile ausblenden"]),
         { type = "slider", name = T["Deckkraft der Karten"], min = 30, max = 100, step = 2, jump = "roll.cardOpacity",
             format = Pct,
