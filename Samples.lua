@@ -206,7 +206,7 @@ function ns.Samples.roll(host, c)
         l.pick:SetSize(size + 4, size + 4)
         l.check:SetSize(size, size)
         l.name:SetFont(ns.FONT_TEXT, size, "")
-        l.name:SetText(p[1])
+        l.name:SetText(ns.ClassIconText(p[1], size + 2) .. p[1])
         l.roll:SetFont(ns.FONT_TEXT, size + 1, "OUTLINE")
         local d = c.demo and c.demo[i]
         if d then
