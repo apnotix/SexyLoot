@@ -2,6 +2,7 @@
 
 ## 0.1.35
 
+- Gold ledger: new period "Session" (before "Today"), like in the quest ledger of SexyQuestHelper. It counts from the login (a /reload does not reset it) and shows income, expenses, net, the kinds, the categories and the single bookings of the session; the button "Reset session" starts it anew.
 - Console commands: `/sl hide`, `/sl show`, `/sl toggle` and `/sl list` hide, show or list the windows of SexyLoot. Add a window name (or part of it) to address a single window, e.g. `/sl hide feed`. The same works for all Sexy addons (needs the new SexyEditMode), also together via `/sem hide|show|toggle|list [addon] [window]`.
 - Roll window: after you have chosen, while the roll is still running, the card shrinks to a result strip (proposal C): item, your choice as a label (with your roll) at the top right, the timer bar, and below it all rolls in one wrapping line (best first, the highest roll in gold, passes grayed). With two rolls at once the window stays low. A click on the head shows the whole card with the player table again (and back); hovering the rolls shows the full list. Option "After rolling: result strip instead of the full card" (on). Cards where you still have to choose stay as they were.
 - Docking in Edit Mode: dropping a window right next to another one (also a window of another Sexy addon) docks it there, with the side and alignment taken from where it was dropped (needs the new SexyEditMode). Shift while dragging: no docking.

@@ -439,6 +439,52 @@ function Ledger:Entries(guid, filter)
     return out
 end
 
+-- Sitzung: beginnt beim Einloggen (ein /reload setzt sie nicht zurück) oder mit dem Knopf im Fenster. Gespeichert wird nur der Beginn;
+-- die Summen rechnen aus den Buchungen seit dann (KEEP_ENTRIES reicht für eine Sitzung).
+local function Session()
+    SexyLootDB.ledgerSession = SexyLootDB.ledgerSession or { start = time() }
+    return SexyLootDB.ledgerSession
+end
+
+function Ledger:SessionStart() return Session().start end
+
+function Ledger:ResetSession()
+    Session().start = time()
+    if self.onChange then self.onChange() end
+end
+
+-- Summen je Art, Einnahmen und Ausgaben (positiv) der Sitzung; guid = ein Charakter, nil = alle
+function Ledger:SessionSums(guid)
+    local sums, income, spent, start = {}, 0, 0, Session().start
+    for _, e in ipairs(self:Entries(guid, function(e) return e.t >= start end)) do
+        sums[e.k] = (sums[e.k] or 0) + e.a
+        if e.a > 0 then income = income + e.a else spent = spent - e.a end
+    end
+    return sums, income, spent
+end
+
+-- Kennzahlen je Art der Sitzung (wie KindStats): { i, o, n, mi, mo, days }
+function Ledger:SessionKindStats(guid)
+    local out, start = {}, Session().start
+    for _, e in ipairs(self:Entries(guid, function(e) return e.t >= start end)) do
+        local s = out[e.k]
+        if not s then
+            s = { i = 0, o = 0, n = 0, mi = 0, mo = 0, days = {} }
+            out[e.k] = s
+        end
+        s.n = s.n + 1
+        s.days[date("%Y-%m-%d", e.t)] = true
+        if e.a > 0 then
+            s.i = s.i + e.a
+            s.mi = math.max(s.mi, e.a)
+        else
+            s.o = s.o - e.a
+            s.mo = math.max(s.mo, -e.a)
+        end
+    end
+    return out
+end
+
 function Ledger:Reset()
     wipe(Store())
     if self.onChange then self.onChange() end
@@ -446,6 +492,7 @@ end
 
 function Ledger:Init()
     Store()
+    Session()
 
     Hook(_G, "RepairAllItems", function() repairAt = GetTime() end)
     Hook(_G, "TakeInboxMoney", OnMailMoney)
@@ -467,6 +514,7 @@ function Ledger:Init()
     for event in pairs(OPENS) do ev:RegisterEvent(event) end
     for event in pairs(CLOSES) do ev:RegisterEvent(event) end
     ev:SetScript("OnEvent", function(_, event, arg1)
+        if event == "PLAYER_ENTERING_WORLD" and arg1 then Session().start = time() end   -- frisch eingeloggt: neue Sitzung
         if event == "PLAYER_MONEY" then
             OnMoney()
         elseif event == "CHAT_MSG_MONEY" then
