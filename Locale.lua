@@ -67,6 +67,7 @@ local en = {
     ["30 Tage"] = "30 days",
     ["Ledger"] = "Ledger",
     ["Alle Charaktere"] = "All characters",
+    ["Sitzung zurücksetzen"] = "Reset session",
     ["Netto"] = "Net",
     ["Verlauf"] = "Trend",
     ["Kategorien"] = "Categories",

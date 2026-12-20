@@ -30,6 +30,7 @@ local RED = { 1, 0.6, 0.56 }
 local GRID = { 0.17, 0.14, 0.09 }
 
 local PERIODS = {
+    { key = "session", label = "Sitzung", session = true, first = 0, count = 1 },
     { key = "today", label = "Heute", first = 0, count = 1 },
     { key = "yesterday", label = "Gestern", first = 1, count = 1 },
     { key = "week", label = "7 Tage", first = 0, count = 7 },
@@ -89,7 +90,7 @@ local function Period()
     for _, p in ipairs(PERIODS) do
         if p.key == State().period then return p end
     end
-    return PERIODS[3]
+    return PERIODS[4]   -- 7 Tage
 end
 
 -- Beträge ------------------------------------------------------------------------------------------------------------------
@@ -535,6 +536,15 @@ local function Create()
     cb:SetScript("OnClick", function(self) OpenCharSelect(self) end)
     f.charButton = cb
 
+    -- Sitzung zurücksetzen (nur beim Zeitraum "Sitzung")
+    local rs = ns.Button(f)
+    rs.text:SetText(T["Sitzung zurücksetzen"])
+    rs:SetSize(math.max(110, math.ceil(rs.text:GetStringWidth()) + 24), BOX_H)
+    rs:SetPoint("RIGHT", cb, "LEFT", -8, 0)
+    rs:SetScript("OnClick", function() ns.Ledger:ResetSession() end)
+    rs:Hide()
+    f.resetSession = rs
+
     -- Kennzahlen
     y = y - (BOX_H + 8)
     local cw = (W - 2 * PAD - 16) / 3
@@ -938,6 +948,7 @@ end
 local function FillEntries(p, guid)
     local from, to = Midnight(p.first + p.count - 1), Midnight(p.first - 1)
     if p.first == 0 then to = math.huge end
+    if p.session then from = ns.Ledger:SessionStart() end
     local needle = strlower(frame.search:GetText() or "")
     local filter = State().filter
     local entries = ns.Ledger:Entries(guid, function(e)
@@ -1060,7 +1071,7 @@ end
 local function FillKinds(p, guid)
     -- Kennzahlen des Zeitraums, zu Kategorien zusammengefasst
     local groups, total = {}, 0
-    for kind, s in pairs(ns.Ledger:KindStats(p.first, p.count, guid)) do
+    for kind, s in pairs(p.session and ns.Ledger:SessionKindStats(guid) or ns.Ledger:KindStats(p.first, p.count, guid)) do
         local gk = GROUP_OF[kind] or "other"
         local g = groups[gk]
         if not g then
@@ -1168,7 +1179,9 @@ Refresh = function()
     if chosen then frame.charButton.text:SetTextColor(ClassColor(chosen.class)) else frame.charButton.text:SetTextColor(0.95, 0.92, 0.86) end
     frame:SetBadge(guid and CharLabel() or "")
 
-    local _, income, spent = ns.Ledger:Sums(p.first, p.count, guid)
+    local _, income, spent
+    if p.session then _, income, spent = ns.Ledger:SessionSums(guid) else _, income, spent = ns.Ledger:Sums(p.first, p.count, guid) end
+    frame.resetSession:SetShown(p.session and true or false)
     frame.income.value:SetText("+ " .. Coins(income))
     frame.spent.value:SetText("- " .. Coins(spent))
     frame.net.value:SetText(Signed(income - spent))
@@ -1215,7 +1228,7 @@ Refresh = function()
         FillArt(ns.Ledger:Day(st.day, guid))
     else
         frame.artTitle:SetText(T["Nach Art"] .. " · " .. T[p.label])
-        FillArt((ns.Ledger:Sums(p.first, p.count, guid)))
+        FillArt(p.session and (ns.Ledger:SessionSums(guid)) or (ns.Ledger:Sums(p.first, p.count, guid)))
     end
 end
 
