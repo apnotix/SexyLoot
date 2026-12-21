@@ -218,6 +218,7 @@ local function ShowTooltip()
     else
         tip:AddLine(T["Pro Stunde: erst nach 30 Sekunden"], 0.6, 0.6, 0.6)
     end
+    tip:AddLine(T["Umschalt + Rechtsklick: Liste leeren"], 0.6, 0.6, 0.6)
     -- kleinere Schrift, Breite und Höhe nach dem Inhalt neu bestimmen
     for i = 1, tip:NumLines() do
         for _, side in ipairs({ "Left", "Right" }) do
@@ -328,6 +329,9 @@ function MyLoot:Init()
     hover:SetPoint("TOPRIGHT", panel, "TOPRIGHT")
     hover:SetHeight(ns.HEAD)   -- bei ausgeblendeter Kopfzeile bleibt die Fläche (Sitzungs-Tooltip) über dem Rand
     hover:SetScript("OnEnter", ShowTooltip)
+    hover:SetScript("OnMouseUp", function(_, button)
+        if button == "RightButton" and IsShiftKeyDown() then MyLoot:Clear() end   -- sicher gegen Fehlklicks: nur mit Umschalt
+    end)
     hover:SetScript("OnLeave", function() if sessionTip then sessionTip:Hide() end end)
     empty = panel:CreateFontString(nil, "OVERLAY", "SexyLootDim")
     empty:SetPoint("TOPLEFT", 10, -(ns.HEAD + 6))   -- siehe Refresh: wird dort nachgezogen

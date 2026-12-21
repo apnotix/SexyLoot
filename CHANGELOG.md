@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.1.35
+- "Recently looted": `/sl mine clear` (or `/sl clear`) empties the list and restarts the session timer, and Shift + right click on the title band does the same (the tooltip tells). Until now only the button in the settings did.
 
 - Gold ledger: new period "Session" (before "Today"), like in the quest ledger of SexyQuestHelper. It counts from the login (a /reload does not reset it) and shows income, expenses, net, the kinds, the categories and the single bookings of the session; the button "Reset session" starts it anew.
 - Console commands: `/sl hide`, `/sl show`, `/sl toggle` and `/sl list` hide, show or list the windows of SexyLoot. Add a window name (or part of it) to address a single window, e.g. `/sl hide feed`. The same works for all Sexy addons (needs the new SexyEditMode), also together via `/sem hide|show|toggle|list [addon] [window]`.

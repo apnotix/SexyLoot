@@ -340,6 +340,8 @@ local en = {
 
     -- Meine Beute
     ["Zuletzt gelootet"] = "Recently looted",
+    ["Umschalt + Rechtsklick: Liste leeren"] = "Shift + right click: clear the list",
+    ["Liste „Zuletzt gelootet“ geleert."] = "\"Recently looted\" list cleared.",
     ["Noch nichts gelootet."] = "Nothing looted yet.",
 
     -- Beispielgegenstände (Vorschau und Tests)

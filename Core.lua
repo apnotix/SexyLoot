@@ -898,6 +898,9 @@ SlashCmdList.SEXYLOOT = function(msg)
         ns.Feed:Test()
     elseif msg == "mine" then
         ns.MyLoot:Test()
+    elseif msg == "mine clear" or msg == "mine reset" or msg == "clear" then
+        ns.MyLoot:Clear()
+        print("|cffe8c26aSexyLoot|r: " .. ns.T["Liste „Zuletzt gelootet“ geleert."])
     elseif msg == "toast" then
         ns.Toast:Test()
     elseif msg == "debug" then
@@ -923,7 +926,7 @@ SlashCmdList.SEXYLOOT = function(msg)
     elseif msg == "test" then
         ns.Actions.testRoll(); ns.Actions.openLoot(); ns.Feed:Test(); ns.MyLoot:Test(); ns.Toast:Test()
     else
-        print("|cffe8c26aSexyLoot|r: /sexyloot test | roll | loot | feed | mine | toast | winner | freeroll | bags | de | ledger | hide | show | toggle | list [window]")
+        print("|cffe8c26aSexyLoot|r: /sexyloot test | roll | loot | feed | mine | mine clear | toast | winner | freeroll | bags | de | ledger | hide | show | toggle | list [window]")
         print(ns.T["Positionen und Optionen: /sem öffnen, dort „Fenster entsperren“ wählen und ein SexyLoot-Fenster anklicken."])
     end
 end
