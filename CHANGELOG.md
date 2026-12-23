@@ -1,6 +1,7 @@
 # Changelog
 
 ## 0.1.35
+- "Bags almost full" notice: the "Clean up" button sits further right (same margin as the bag icon on the left; the space for the hidden close cross is gone).
 - "Recently looted": `/sl mine clear` (or `/sl clear`) empties the list and restarts the session timer, and Shift + right click on the title band does the same (the tooltip tells). Until now only the button in the settings did.
 
 - Gold ledger: new period "Session" (before "Today"), like in the quest ledger of SexyQuestHelper. It counts from the login (a /reload does not reset it) and shows income, expenses, net, the kinds, the categories and the single bookings of the session; the button "Reset session" starts it anew.
