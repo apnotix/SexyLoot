@@ -108,7 +108,7 @@ local function CreateBanner()
 
     b.open = ns.Button(b)
     b.open:SetSize(84, 22)
-    b.open:SetPoint("RIGHT", -32, 0)
+    b.open:SetPoint("RIGHT", -12, 0)   -- Abstand wie das Symbol links (es gibt kein Schließen-Kreuz daneben)
     b.open.text:SetText(T["Aufräumen"])
     b.open:SetScript("OnClick", function() Bags:Open() end)
 
