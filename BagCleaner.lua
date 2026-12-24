@@ -16,6 +16,8 @@ local freeSlots, totalSlots = 0, 0
 local rows = {}
 local ScrollBy
 local armed                      -- Zeile, deren Knopf auf die Bestätigung wartet
+local lootBlocked = false        -- beim offenen Beutefenster war das Inventar voll
+local takeLoot = false           -- nach dem Wegwerfen: beim nächsten BAG_UPDATE_DELAYED die Beute nehmen
 local ROW_H, DIALOG_W = 36, 460
 local INFO_H, FOOT_H = 34, 30
 
@@ -164,6 +166,9 @@ local function Scan()
         end
     end
     table.sort(list, function(a, b)
+        -- graue Items immer zuerst, darunter nach Wert
+        local aJunk, bJunk = a.quality == 0, b.quality == 0
+        if aJunk ~= bJunk then return aJunk end
         if a.value ~= b.value then return a.value < b.value end
         if a.quality ~= b.quality then return a.quality < b.quality end
         return a.name < b.name
@@ -195,6 +200,8 @@ local function Destroy(item)
     pickup(item.bag, item.slot)
     if CursorHasItem and CursorHasItem() then
         DeleteCursorItem()
+        -- erst wenn der Server das Fach freigegeben hat, passt die Beute hinein
+        takeLoot = lootBlocked
         print("|cffe8c26aSexyLoot|r: " .. T("Weggeworfen: %s", item.link))
     end
     ClearCursor()
@@ -331,7 +338,7 @@ local function CreateDialog()
     d.info:SetPoint("TOPLEFT", d, "TOPLEFT", 12, -(ns.HEAD + 8))
     d.info:SetPoint("RIGHT", d, "RIGHT", -12, 0)
     d.info:SetJustifyH("LEFT")
-    d.info:SetText(T["Die günstigsten Items zuerst. Wegwerfen lässt sich nicht rückgängig machen."])
+    d.info:SetText(T["Graue Items zuerst, dann die günstigsten. Wegwerfen ist endgültig."])
 
     -- Liste mit Scrollbereich (Mausrad); rechts ein schmaler Schieber
     local inset = ns.INSET + 4
@@ -503,15 +510,21 @@ function Bags:Init()
     ev:SetScript("OnEvent", function(_, event, _, message)
         -- Beim Looten "Inventar ist voll": Hinweis sofort zeigen, auch wenn er weggeklickt war
         if event == "UI_ERROR_MESSAGE" then
-            if message == ERR_INV_FULL and not ns.cfg.bags.noAutoOpen then
-                Bags:OpenAtLoot()
+            if message == ERR_INV_FULL then
+                if GetNumLootItems() > 0 then lootBlocked = true end
+                if not ns.cfg.bags.noAutoOpen then Bags:OpenAtLoot() end
             end
             return
         end
         -- Beutefenster zu: ein Dialog, der dafür am Beutefenster aufging (attached), geht mit zu; selbst geöffnet bleibt er
         if event == "LOOT_CLOSED" then
+            lootBlocked, takeLoot = false, false
             if dialog and dialog:IsShown() and attached then dialog:Hide() end
             return
+        end
+        if event == "BAG_UPDATE_DELAYED" and takeLoot then
+            takeLoot = false
+            ns.LootWindow:TakeAll()
         end
         if pending then return end
         pending = true

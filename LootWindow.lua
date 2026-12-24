@@ -168,7 +168,7 @@ function LW:OnOpened(autoLoot)
     if autoLoot and cfg.fastLoot and not self.preview and not (self.fastAt and GetTime() - self.fastAt < 10) then
         self.fastAt = GetTime()
         wipe(slots)
-        for i = GetNumLootItems(), 1, -1 do LootSlot(i) end
+        self:TakeAll()
         C_Timer.After(0.4, function()
             if GetNumLootItems() > 0 then LW:OnOpened() end
         end)
@@ -216,6 +216,11 @@ function LW:OnOpened(autoLoot)
     if autoLoot then
         for _, s in ipairs({ unpack(slots) }) do LootSlot(s.slot) end
     end
+end
+
+-- Alles aus der offenen Beute nehmen, von hinten, damit die Fächer ihre Nummern behalten
+function LW:TakeAll()
+    for i = GetNumLootItems(), 1, -1 do LootSlot(i) end
 end
 
 function LW:OnCleared(slot)
@@ -456,7 +461,7 @@ function LW:Init()
     allBtn.text:SetText(T["Alles nehmen"])
     allBtn:SetScript("OnClick", function()
         if slots[1] and slots[1].fake then LW:Close() return end
-        for i = GetNumLootItems(), 1, -1 do LootSlot(i) end
+        LW:TakeAll()
     end)
 
     -- Knopf für die Tastenbelegung (benannt, damit die Belegung ihn findet)

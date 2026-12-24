@@ -1,6 +1,8 @@
 # Changelog
 
 ## 0.1.35
+- Bag clean-up: if your bags were full while looting, destroying an item in the dialog now picks up the remaining loot automatically.
+- Bag clean-up: grey items are always at the top of the list, followed by the others from cheapest to most expensive.
 - "Bags almost full" notice: the "Clean up" button sits further right (same margin as the bag icon on the left; the space for the hidden close cross is gone).
 - "Recently looted": `/sl mine clear` (or `/sl clear`) empties the list and restarts the session timer, and Shift + right click on the title band does the same (the tooltip tells). Until now only the button in the settings did.
 
