@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.47
+- Bag clean-up: with SexyQuestHelper installed, items that a quest in your log still needs are no longer offered for destroying; the dialog says how many are hidden.
+
 ## 0.1.35
 - Bag clean-up: if your bags were full while looting, destroying an item in the dialog now picks up the remaining loot automatically.
 - Bag clean-up: grey items are always at the top of the list, followed by the others from cheapest to most expensive.
